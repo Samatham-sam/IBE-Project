@@ -1,0 +1,10 @@
+node_modules/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/Features/*.cs
+.vs/
+bin/
+obj/
+.vscode/
+/SpecFlowProject.sln
