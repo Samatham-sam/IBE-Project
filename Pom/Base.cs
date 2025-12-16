@@ -29,6 +29,7 @@ namespace SpecFlowProject.Pom
             Page = page;
         }
         public IPage GetPage() => Page;
+        private ILocator _loadingMask => Page.FrameLocator("#v4Container").Locator(".k-loading-mask");
         protected async Task<bool> WaitUntilNotVisibleInTable(ILocator elem, float time=200,int times =10){
             if(times == 0){
                 return false;
@@ -62,6 +63,13 @@ namespace SpecFlowProject.Pom
                 }
             }
             return false;
+        }
+        public async Task WaitUntilLoaderHidden(){
+            if(await _loadingMask.CountAsync()>0){
+                Thread.Sleep(100);
+                await WaitUntilLoaderHidden();
+            }
+            await Task.Run(()=>{});
         }
     }
 }

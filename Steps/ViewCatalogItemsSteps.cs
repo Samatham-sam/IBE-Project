@@ -54,7 +54,7 @@ namespace SpecFlowProject.Steps
         [Then(@"Click Add to Cart button")]
         public async Task AddtoCart()
         {
-            await _viewhostedcatalogPage.AddtoCart();
+            await _viewhostedcatalogPage.AddtoCartfun();
         }
         [Then(@"Select Description Hyperlink button")]
         public async Task Descriptionlinkbtn()
@@ -70,6 +70,51 @@ namespace SpecFlowProject.Steps
         public async Task Filterby()
         {
             await _viewhostedcatalogPage.Filterbytext();
+        }
+        [Then(@"Validate the items in the Shopping Cart page")]
+        public async Task Validateitemsincart()
+        {
+            await _viewhostedcatalogPage.Validateitemsinaddtocart();
+        }
+        [Then(@"Click Add to Favorites button in the description panel")]
+        public async Task AddtoFavoritesbtn()
+        {
+            await _viewhostedcatalogPage.Addtofavoritesbtnindesc();
+        }
+        [Then(@"Validate the items which are added to Add to Favorites in the panel")]
+        public async Task ValidateAddtoFavoritesindesc()
+        {
+            await _viewhostedcatalogPage.ValidateAddtoFavindesc();
+        }
+        [Then(@"Click Add to Cart button in the description panel")]
+        public async Task AddtoCartbtnindesc()
+        {
+            await _viewhostedcatalogPage.Addtocartbtnindescription();
+        }
+        [Then(@"Validate the Items in the Add to Cart page")]
+        public async Task Cartitemsvalidation()
+        {
+            await _viewhostedcatalogPage.CartItemsValidation();
+        }
+        [Then(@"Click Picture View Tab")]
+        public async Task Pictureview()
+        {
+            await _viewhostedcatalogPage.Pictureviewtab();
+        }
+        [Then(@"Select Checkbox")]
+        public async Task Selectcheckbox()
+        {
+            await _viewhostedcatalogPage.Selectcheckboxinpictureview();
+        }
+        [Then(@"Select View Info button")]
+        public async Task Viewinfo()
+        {
+            await _viewhostedcatalogPage.ViewInfobtn();
+        }
+        [Then(@"Select Offline Suppliers")]
+        public async Task OfflineSupplier()
+        {
+            await _viewhostedcatalogPage.OfflineSuppliers();
         }
     }
 }    
