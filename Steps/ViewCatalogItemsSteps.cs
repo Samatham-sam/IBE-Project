@@ -4,6 +4,7 @@ using SpecFlowProject.Hooks;
 using System.Collections;
 using SpecFlowProject.BusinessObjects;
 using TechTalk.SpecFlow.Infrastructure;
+using System.Runtime.CompilerServices;
 
 namespace SpecFlowProject.Steps
 {
@@ -115,6 +116,34 @@ namespace SpecFlowProject.Steps
         public async Task OfflineSupplier()
         {
             await _viewhostedcatalogPage.OfflineSuppliers();
+        }
+        [Then(@"Click Edit button")]
+        public async Task Editbtn()
+        {
+            await _viewhostedcatalogPage.Editbutton();
+        }
+        [Then(@"Enter the Values in all fields")]
+        public async Task Entervalues()
+        {
+            var enteredValues = await _viewhostedcatalogPage.Valuesenter();
+            _scenarioContext["EnteredItemValues"] = enteredValues;
+        }
+        [Then(@"Click Save button")]
+        public async Task Savebutton()
+        {
+            await _viewhostedcatalogPage.Savebtnfun();
+        }
+        [Then(@"Validate the values in the Item Information panel")]
+        public async Task Validatevaluesiniteminformation()
+        {
+            var expected = (CommonContext)_scenarioContext["EnteredItemValues"];
+            await _viewhostedcatalogPage.ValidateValuesinItemInformation(expected);
+        }
+        [Then(@"Validate the values in the List View Grid")]
+        public async Task Validatevaluesinlistview()
+        {
+            var expected = (CommonContext)_scenarioContext["EnteredItemValues"];
+            await _viewhostedcatalogPage.Validatevaluesinlistview(expected);
         }
     }
 }    

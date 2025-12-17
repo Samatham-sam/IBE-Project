@@ -1,6 +1,7 @@
+@HostedandOffline
 Feature: Hosted and Offline Catalogs 
 @ListView
-Scenario Outline: Verify the Hosted Catalog Section
+Scenario Outline: Verify the select catalog, filter by and column headers  
     Given Open the Web url 
 	Then Login to site with username and password
 	Then HomePage Loaded
@@ -125,3 +126,16 @@ Scenario Outline: Verify Offline Suppliers Column Titles Validation
 		| Price |
 	 	| Wt. |
 	 	| Favorite Last Purchased |
+
+@EditFunctionality
+Scenario Outline: Verify Edit Functionality in Offline Supplier
+    Given Open the Web url
+    Then Login to site with username and password
+    Then HomePage Loaded
+    Then Select Offline Suppliers
+    Then Select Description Hyperlink button
+    Then Click Edit button
+    Then Enter the Values in all fields
+	Then Click Save button
+	Then Validate the values in the Item Information panel
+	Then Validate the values in the List View Grid    

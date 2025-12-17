@@ -13,7 +13,7 @@
 
 		<!-- User Credentials -->
 		<Parameter name="UserName" value="DEMOIND/AD1" />
-		<Parameter name="Password" value="awssqa1234" />
+		<Parameter name="Password" value="awssqa123" />
 		<Parameter name="UserName1" value="DEMOIND/NP" />
 		<Parameter name="Password1" value="awssqa1234" />
 		<Parameter name="Receiving_Off_UserName" value="DEMOIND/AD3" />
