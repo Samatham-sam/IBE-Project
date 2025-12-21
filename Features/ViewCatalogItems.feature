@@ -20,13 +20,16 @@ Scenario Outline: Verify the select catalog, filter by and column headers
 		| Mfg # |
 		| Price |
 	 	| Wt. |
-	 	| Favorite Last Purchased |
+	 	| Favorite Last Purchased |	
+	Then Validate the Filters value	
+	Then Validate the Contracted Items	
 
 @AddtoFavoritesFunctionality
 Scenario Outline: Verify Add to Favorite Functionality
 	Given Open the Web url 
 	Then Login to site with username and password
 	Then HomePage Loaded
+	Then Create Buyers Owned Folder
     Then Click All Suppliers and Select Hosted Catalog
 	Then Select One or more Checkbox
 	Then Click Add to Favorites button
@@ -49,6 +52,7 @@ Scenario Outline: Verify user is navigate to the Item Information panel
 	Then HomePage Loaded
     Then Click All Suppliers and Select Hosted Catalog
 	Then Select Description Hyperlink button
+	Then Validate the Item Image Information panel
 	Then Click Add to Favorites button in the description panel
 	Then Validate the items which are added to Add to Favorites in the panel
 
@@ -59,6 +63,7 @@ Scenario Outline: Verify Add to Cart Functionality in Item Information panel
 	Then HomePage Loaded
     Then Click All Suppliers and Select Hosted Catalog
 	Then Select Description Hyperlink button
+	Then Validate the Item Image Information panel
 	Then Click Add to Cart button in the description panel
 	Then Validate the Items in the Add to Cart page
 
@@ -92,6 +97,7 @@ Scenario Outline: Verify Add to Favorites functionality from picture view in the
     Then Click All Suppliers and Select Hosted Catalog
 	Then Click Picture View Tab
 	Then Select View Info button
+	Then Validate the Item Image Information panel
 	Then Click Add to Favorites button in the description panel
 	Then Validate the items which are added to Add to Favorites in the panel
 
@@ -103,6 +109,7 @@ Scenario Outline: Verify Add to Cart Functionality from picture view in the Item
     Then Click All Suppliers and Select Hosted Catalog
 	Then Click Picture View Tab
 	Then Select View Info button
+	Then Validate the Item Image Information panel
 	Then Click Add to Cart button in the description panel
 	Then Validate the Items in the Add to Cart page
 
@@ -139,3 +146,12 @@ Scenario Outline: Verify Edit Functionality in Offline Supplier
 	Then Click Save button
 	Then Validate the values in the Item Information panel
 	Then Validate the values in the List View Grid    
+
+@AttributeFilters
+Scenario Outline: Verify Attribute Column Filters
+	Given Open the Web url
+    Then Login to site with username and password
+    Then HomePage Loaded
+	Then Click All Suppliers and Select Hosted Catalog
+	Then Select the Attribute and Validate the Attributes in the Attribute Column
+

@@ -145,5 +145,30 @@ namespace SpecFlowProject.Steps
             var expected = (CommonContext)_scenarioContext["EnteredItemValues"];
             await _viewhostedcatalogPage.Validatevaluesinlistview(expected);
         }
+        [Then(@"Validate the Contracted Items")]
+        public async Task ValidateContractedItems()
+        {
+            await _viewhostedcatalogPage.ValidateOnlyContractedItems();
+        }
+        [Then(@"Validate the Filters value")]
+        public async Task ValidateFilters()
+        {
+            await _viewhostedcatalogPage.Filtersvalidation();
+        }
+        [Then(@"Create Buyers Owned Folder")]
+        public async Task AddNewOwnedFolder()
+        {
+            await _viewhostedcatalogPage.AddNewOwnedFolder((CommonContext)_scenarioContext["commonContext"]);
+        }
+        [Then(@"Validate the Item Image Information panel")]
+        public async Task ItemImage()
+        {
+            await _viewhostedcatalogPage.ItemImagepanel();
+        }
+        [Then(@"Select the Attribute and Validate the Attributes in the Attribute Column")]
+        public async Task SelectAttribute()
+        {
+            await _viewhostedcatalogPage.ValidateAllAttributeFiltersAsync();
+        }
     }
 }    

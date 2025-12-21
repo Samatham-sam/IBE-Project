@@ -14,31 +14,10 @@
 		<!-- User Credentials -->
 		<Parameter name="UserName" value="DEMOIND/AD1" />
 		<Parameter name="Password" value="awssqa123" />
-		<Parameter name="UserName1" value="DEMOIND/NP" />
-		<Parameter name="Password1" value="awssqa1234" />
-		<Parameter name="Receiving_Off_UserName" value="DEMOIND/AD3" />
-		<Parameter name="Receiving_Off_Password" value="awssqa123" />
-		<Parameter name="UserName_president" value="DEMOEAST/BW" />
-		<Parameter name="Password_president" value="awssqa1234" />
-		<Parameter name="UserName_stackular" value="DEMOIND/AD1" />
-		<Parameter name="Password_stackular" value="awssqa123" />
-		<Parameter name="Format_UserName" value="DEMOIND/AD3" />
-		<Parameter name="Format_Password" value="awssqa123" />
-		<Parameter name="Superadmin_UserName" value="AVENDRA/SUPER" />
-		<Parameter name="Superadmin_Password" value="awssqa1234" />
-		<Parameter name="Management_UserName" value="ACDC/DEMO" />
-		<Parameter name="Management_Password" value="awssqa123" />
-
-		<!-- Email and SFTP Configuration -->
-		<Parameter name="email_pass" value="pgse fwro zczt cruj" />
-		<Parameter name="email" value="testibe8@gmail.com" />
-		<Parameter name="sftp_url" value="s-18eec2ac299542ffa.server.transfer.us-east-1.amazonaws.com" />
-		<Parameter name="sftp_user" value="4686090685" />
-		<Parameter name="sftp_pass" value="password" />
 
 		<!-- Browser Configuration -->
 		<Parameter name="Browser" value="Chromium" />
-		<Parameter name="Headless" value="false" />
+		<Parameter name="Headless" value="true" />
 		<Parameter name="StartTracing" value="false" />
 		<Parameter name="StoreScreenshots" value="true" />
 

@@ -85,7 +85,44 @@ public class ViewCatalogItemsPage: Base
     private ILocator cartItemCells => Page.Locator(".itemNumber span");
     private ILocator cards => Page.FrameLocator("#v4Container").Locator("article[id^='product-card-']");
     private ILocator buttons => Page.FrameLocator("#v4Container").Locator("article[id^='product-card-'] button:has-text('View Info')");
-
+    private ILocator AllDropdown => Page.FrameLocator("#v4Container").Locator("#catalog-category-dropdown > button > span");
+    private ILocator ContractedIcon => Page.FrameLocator("#v4Container").Locator("tr:nth-child(1) > td:nth-child(3) > div > div:nth-child(1)[data-tooltip-content]");
+    private ILocator ContractedItem => Page.FrameLocator("#v4Container").GetByRole(AriaRole.Option, new() { Name = "Only Contracted Items" });
+    private ILocator noItemsMsg => Page.FrameLocator("#v4Container").GetByText("No items to display", new() { Exact = true }).First;
+    private ILocator FilterIcon(int colIndex) => Page.FrameLocator("#v4Container").Locator($".k-grid-header-wrap table thead tr:nth-child(1) th:nth-child({colIndex}) span div span");
+    private ILocator FilterInputSearch => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container input");
+    private ILocator PopupFilterButton => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div button:nth-child(2)");
+    private ILocator ColumnCells(int colIndex) => Page.FrameLocator("#v4Container").Locator($"div.k-grid-container > div > div:nth-child(1) > table > tbody > tr > td:nth-child({colIndex})");
+    private ILocator PopupClearButton => Page.FrameLocator("#v4Container").Locator("button:has-text('Clear Filters')");
+    private ILocator GridRows => Page.FrameLocator("#v4Container").Locator(".k-grid-content tbody tr");
+    private ILocator ContractedIconAnyRow => Page.FrameLocator("#v4Container").Locator(".k-grid-content tbody [data-tooltip-content='Contracted Items']").First;
+    private ILocator _ManageFolders => Page.Locator("a:has-text('Manage Folders')");
+    private ILocator _OwnedFolderName => Page.Locator("#favoriteFolderSelectCopy li:has-text('Owned Folder')");
+    private ILocator _ownGLCode => Page.Locator("#favoriteFolderSelectGLCode li");
+    private ILocator _NewFolder => Page.Locator("#newButton");
+    private ILocator _FolderName => Page.Locator("#favMaintName");
+    private ILocator _SelectGLCode => Page.Locator("#favoriteFolderSelectGLCode li:nth-child(1)");
+    private ILocator _SaveFolder => Page.Locator("#saveButton");
+    private ILocator itemImage => Page.FrameLocator("#v4Container").Locator(".slide-pane__content > div > div > div > div > div > div > img");
+    private ILocator ClosebtninImage => Page.FrameLocator("#v4Container").Locator(".flex-grow.flex.justify-end button");
+    private ILocator panel => Page.FrameLocator("#v4Container").Locator(".slide-pane__content");
+    private ILocator img => Page.FrameLocator("#v4Container").Locator("img").First;
+    private ILocator AttributeFilterButton => Page.FrameLocator("#v4Container").Locator("table > thead > tr > th:nth-child(3) > span.k-cell-inner > div > span");
+    private ILocator SelectAllCheckbox => Page.FrameLocator("#v4Container").Locator(" .k-filter-menu-container div:nth-child(1) div:nth-child(1) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator ContractedItemsFilter => Page.FrameLocator("#v4Container").Locator(" .k-filter-menu-container div:nth-child(1) div:nth-child(2) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator Applybtn => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) button:nth-child(1)");
+    private ILocator OfflineSupplierItemFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(3) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator InFavoriteFolderFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(4) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator SpecialOrderFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(5) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator PictureAvailableFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(6) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator CompanySpecifiedFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(7) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator SortByDropdown => Page.FrameLocator("#v4Container").Locator("#sort-by-dropdown").First;
+    private ILocator SortBySelectedText => Page.FrameLocator("#v4Container").Locator("#sort-by-dropdown .k-input-value-text, #sort-by-dropdown .k-input-inner").First;
+    private ILocator SortByListBox => Page.FrameLocator("#v4Container").Locator(".k-list-container ul[role='listbox']").First;
+    private ILocator SortByOptions => Page.FrameLocator("#v4Container").Locator(".k-list-container ul[role='listbox'] li[role='option'] span.k-list-item-text");
+    private ILocator ProductCards => Page.FrameLocator("#v4Container").Locator("div[id^='product-card-']");
+    private ILocator ProductCardsInFrame => Page.FrameLocator("#v4Container").Locator("div[id^='product-card-']");
+    private ILocator ProductCardsInPage => Page.FrameLocator("#v4Container").Locator("div[id^='product-card-']");
     public ViewCatalogItemsPage(IPage page) : base(page)
     {
         
@@ -93,6 +130,7 @@ public class ViewCatalogItemsPage: Base
     private string? _selectedFolderName;
     private string? _selectedItemNumberFromDesc;
     private List<string> _selectedItemNumbers = new();
+    private ILocator? _lastSelectedAttributeFilter;
     public async Task Selectedhostedcatalog()
     {
         await _marketPlaceLink.ClickAsync();
@@ -244,12 +282,13 @@ public class ViewCatalogItemsPage: Base
             throw new Exception("Selected Item # is empty.");
         await filterInput.WaitForAsync(new() { State = WaitForSelectorState.Visible });
         await filterInput.FillAsync(itemNo);
-        await filterInput.PressAsync("Enter");
         await Page.WaitForTimeoutAsync(1500);
         await firstRowItemCell.WaitForAsync(new() { State = WaitForSelectorState.Visible });
         string filteredItem = (await firstRowItemCell.InnerTextAsync()).Trim();
         if (!filteredItem.Contains(itemNo, StringComparison.OrdinalIgnoreCase))
             throw new Exception($"Filter validation failed. Expected Item # '{itemNo}', but first row shows '{filteredItem}'.");
+        await PopupClearButton.ClickAsync();   
+        await Page.WaitForTimeoutAsync(2000); 
         return itemNo;
     }
     public async Task Validateitemsinaddtocart()
@@ -374,6 +413,7 @@ public class ViewCatalogItemsPage: Base
         await _AllSuppliers.ClickAsync();
         await _Offlinesupplierbtn.ClickAsync();
         await _Offlinecatalog.ClickAsync();
+        await WaitUntilLoaderHidden();
     }
     public async Task Editbutton()
     {
@@ -489,7 +529,6 @@ public class ViewCatalogItemsPage: Base
     {
         await filterInput.ClickAsync();
         await filterInput.FillAsync(expected.Description);
-        await filterInput.PressAsync("Enter");
         await Expect(GridDescription).ToHaveTextAsync(new Regex(Regex.Escape(expected.Description)),new() { Timeout = 30000 });
         var actualBrand = (await GridBrandName.InnerTextAsync()).Trim();
         var actualDesc = (await GridDescription.InnerTextAsync()).Trim();
@@ -504,11 +543,7 @@ public class ViewCatalogItemsPage: Base
             Assert.That(actualBrand, Is.EqualTo(expected.BrandName), "Grid BrandName mismatch");
             Assert.That(actualMfg, Is.EqualTo(expected.MfgNumber), "Grid Mfg# mismatch");
             Assert.That(actualUom, Is.EqualTo(expected.UOM), "Grid UOM mismatch");
-
-            // If you want CasePack validation too:
             Assert.That(actualCasePack, Is.EqualTo(expected.CasePackUnits), "Grid CasePack mismatch");
-
-            // Price/Weight can have formatting, so we normalize
             Assert.That(actualPrice, Is.EqualTo(NormalizeNumber(expected.Price)), "Grid Price mismatch");
             Assert.That(actualWeight, Is.EqualTo(NormalizeNumber(expected.Weight)), "Grid Weight mismatch");
         });
@@ -516,7 +551,7 @@ public class ViewCatalogItemsPage: Base
     private static string NormalizeNumber(string raw)
     {
         var text = raw.Trim();
-        text = Regex.Replace(text, @"[^\d\.\-]", ""); // keep digits & dot & minus
+        text = Regex.Replace(text, @"[^\d\.\-]", ""); 
         if (decimal.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
         {
             if (d == decimal.Truncate(d))
@@ -525,6 +560,230 @@ public class ViewCatalogItemsPage: Base
         }
         return raw.Trim();
     }
+    public async Task ValidateOnlyContractedItems()
+    {
+        await AllDropdown.ClickAsync();
+        await ContractedItem.ClickAsync();
+        await Page.WaitForTimeoutAsync(2000);
+        bool noItemsVisible = await WaitVisibleAsync(noItemsMsg, 8000);    
+        if (noItemsVisible)
+        {
+            // No contracted items case
+            await Assertions.Expect(noItemsMsg).ToBeVisibleAsync();
+            await Assertions.Expect(noItemsMsg).ToContainTextAsync("No items to display");
+            return;
+        }
+        bool iconVisible = await WaitVisibleAsync(ContractedIconAnyRow, 8000);
+        Assert.That(iconVisible, Is.True,
+            "Expected contracted items icon to be visible, but neither contracted icon nor 'No items to display' appeared.");
+        int rowCount = await GridRows.CountAsync();    
+        Assert.That(rowCount, Is.GreaterThan(0), "Grid has no rows, but 'No items to display' was not shown.");
+
+        for (int i = 0; i < rowCount; i++)
+        {
+            var iconInRow = GridRows.Nth(i).Locator("[data-tooltip-content='Contracted Items']");
+            await Assertions.Expect(iconInRow).ToBeVisibleAsync();
+            await iconInRow.HoverAsync();
+            await Assertions.Expect(iconInRow).ToHaveAttributeAsync("data-tooltip-content", "Contracted Items");
+        }
+    }
+    private static async Task<bool> WaitVisibleAsync(ILocator locator, int timeoutMs = 8000)
+        {
+            try
+            {
+                await locator.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = timeoutMs });
+                return true;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
+    public async Task ValidateColumnFilterAsync(int colIndex, string columnName)
+    {
+        await WaitUntilLoaderHidden();
+        var colCells = ColumnCells(colIndex);
+        var filterIcon = FilterIcon(colIndex);
+        await colCells.First.WaitForAsync();
+        var values = (await colCells.AllInnerTextsAsync())
+            .Select(x => x.Trim())
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .ToList();
+        Assert.That(values.Count, Is.GreaterThan(0), $"No values found in column: {columnName}");
+        var rnd = new Random();
+        var selectedValue = values[rnd.Next(values.Count)];
+        Console.WriteLine($"[{columnName}] Selected: {selectedValue}");
+        await filterIcon.ClickAsync(new() { Force = true });
+        await FilterInputSearch.FillAsync(selectedValue);
+        await PopupFilterButton.ClickAsync();
+        await Page.WaitForTimeoutAsync(1000);
+        await colCells.Filter(new() { HasTextString = selectedValue }).First.WaitForAsync();
+        var filteredValues = (await colCells.AllInnerTextsAsync())
+            .Select(x => x.Trim())
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToList();
+        Assert.That(filteredValues.Count, Is.GreaterThan(0), $"No rows shown after applying filter for: {columnName}");
+        Assert.That(filteredValues.All(v => v.Contains(selectedValue)),
+            $"[{columnName}] Filter validation failed. Expected all values to contain '{selectedValue}'. " +
+            $"Actual: {string.Join(", ", filteredValues)}");
+        await PopupClearButton.ClickAsync();    
+    }
+    public async Task Filtersvalidation()
+    {
+        await ValidateColumnFilterAsync(4, "Item #");
+        await ValidateColumnFilterAsync(5, "Brand Name");
+        await ValidateColumnFilterAsync(6, "Description");
+        await ValidateColumnFilterAsync(7, "UOM");
+        await ValidateColumnFilterAsync(8, "Case Pack");
+        await ValidateColumnFilterAsync(9, "Mfg #");
+        await ValidateColumnFilterAsync(10, "Price");
+        await ValidateColumnFilterAsync(11, "Wt.");
+    }
+    public async Task AddNewOwnedFolder(CommonContext commonContext)
+    {
+        await _favoritesProductsbtn.ClickAsync();
+        await _ManageFolders.ClickAsync();
+        bool isFolderPresent = await _OwnedFolderName.IsVisibleAsync();
+        if (isFolderPresent)
+        {
+            await _OwnedFolderName.ClickAsync();
+            try
+            {
+                await _ownGLCode.First.WaitForAsync(new LocatorWaitForOptions 
+                { 
+                    State = WaitForSelectorState.Visible, 
+                    Timeout = 30000 
+                });
+                commonContext.OwnedGLCode = await _ownGLCode.First.TextContentAsync();
+                commonContext.OwnedGLCode = ExtractGLCode(commonContext.OwnedGLCode);
+                commonContext.OwnedGLCode = NormalizeGLCode(commonContext.OwnedGLCode);
+                Console.WriteLine($"GL Code: {commonContext.OwnedGLCode}");
+            }
+            catch (TimeoutException)
+            {
+                Console.WriteLine("Warning: GL Code elements not found, using default value");
+                commonContext.OwnedGLCode = "DEFAULT-GL";
+            }
+        }
+        else
+        {
+            await _NewFolder.ClickAsync();
+            await _FolderName.FillAsync(commonContext.OwnedFolderName);
+            await _SelectGLCode.ClickAsync();
+            await _SaveFolder.ClickAsync();
+            try
+            {
+                await _ownGLCode.First.WaitForAsync(new LocatorWaitForOptions 
+                { 
+                    State = WaitForSelectorState.Visible, 
+                    Timeout = 30000 
+                });
+                commonContext.OwnedGLCode = await _ownGLCode.First.TextContentAsync();
+                commonContext.OwnedGLCode = ExtractGLCode(commonContext.OwnedGLCode);
+                commonContext.OwnedGLCode = NormalizeGLCode(commonContext.OwnedGLCode);
+                Console.WriteLine($"GL Code: {commonContext.OwnedGLCode}");
+            }
+            catch (TimeoutException)
+            {
+                Console.WriteLine("Warning: GL Code elements not found after creating folder, using default value");
+                commonContext.OwnedGLCode = "DEFAULT-GL";
+            }
+        }
+    }
+    private static string NormalizeGLCode(string glCode)
+    {
+        return glCode
+        .Replace(".", "") 
+        .Replace(" ", "") 
+        .Trim();          
+    }
+    private static string ExtractGLCode(string glCode)
+    {
+        var parts = glCode.Split('-');
+        if (parts.Length >= 2)
+        {
+            string extractedCode = $"{parts[0]}-{parts[1]}".Trim();
+            return extractedCode.Split(' ')[0];
+        }
+        return glCode.Trim(); 
+    }
+    public async Task ItemImagepanel()
+    {
+        await panel.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        await img.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        var src = (await img.GetAttributeAsync("src")) ?? "";
+        var alt = (await img.GetAttributeAsync("alt")) ?? "";
+        bool isFallback = src.Contains("fallback.svg", StringComparison.OrdinalIgnoreCase) ||
+                          Regex.IsMatch(alt, "no\\s*image\\s*available", RegexOptions.IgnoreCase);
+        if (isFallback)
+        {
+            Assert.That(src, Does.Contain("fallback.svg").IgnoreCase,
+                         $"Expected fallback image, but src was: {src}");
+            Assert.That(alt, Does.Match("(?i)no\\s*image\\s*available"),
+                         $"Expected alt text to indicate no image, but alt was: {alt}");
+            return;
+        }
+        Assert.That(src, Is.Not.Empty, "Real image should have a non-empty src.");
+        await img.ClickAsync();
+        await Expect(ClosebtninImage).ToBeVisibleAsync();
+        await ClosebtninImage.ClickAsync();
+    }
+   
+    public async Task ApplyAttributeFilterAndValidateAsync(ILocator filterCheckbox, string expectedTooltipText)
+    {
+        await AttributeFilterButton.ClickAsync();
+        if (await SelectAllCheckbox.IsCheckedAsync())
+            await SelectAllCheckbox.UncheckAsync();
+        if (_lastSelectedAttributeFilter != null)
+        {
+            try
+            {
+                if (await _lastSelectedAttributeFilter.IsCheckedAsync())
+                    await _lastSelectedAttributeFilter.UncheckAsync();
+            }
+            catch
+            {
+                
+            }
+        }
+        if (!await filterCheckbox.IsCheckedAsync())
+            await filterCheckbox.CheckAsync();
+        _lastSelectedAttributeFilter = filterCheckbox;
+        await Applybtn.ClickAsync();
+        bool noItemsVisible = await WaitVisibleAsync(noItemsMsg, 8000);
+        if (noItemsVisible)
+        {
+            await Expect(noItemsMsg).ToBeVisibleAsync();
+            await Expect(noItemsMsg).ToContainTextAsync("No items to display");
+            return;
+        }
+        int rowCount = await GridRows.CountAsync();
+        Assert.That(rowCount, Is.GreaterThan(0),
+            $"Grid has no rows, but 'No items to display' was not shown for filter '{expectedTooltipText}'.");
+
+        for (int i = 0; i < rowCount; i++)
+        {
+            var row = GridRows.Nth(i);
+            var attrCell = row.Locator("td:nth-child(3)");
+            var iconInRow = attrCell.Locator($"div[data-tooltip-content='{expectedTooltipText}']").First;
+            await Expect(iconInRow).ToBeVisibleAsync();
+            await iconInRow.HoverAsync();
+            await Expect(iconInRow).ToHaveAttributeAsync("data-tooltip-content", expectedTooltipText);
+        }
+    }
+    public async Task ValidateAllAttributeFiltersAsync()
+    {
+        await ApplyAttributeFilterAndValidateAsync(ContractedItemsFilter, "Contracted Items");
+        await ApplyAttributeFilterAndValidateAsync(OfflineSupplierItemFilter, "Offline Supplier Item");
+        await ApplyAttributeFilterAndValidateAsync(InFavoriteFolderFilter, "In Favorite Folder");
+        await ApplyAttributeFilterAndValidateAsync(SpecialOrderFilter, "Special Order - Item may incur additional shipping charges");
+        await ApplyAttributeFilterAndValidateAsync(PictureAvailableFilter, "Picture Available");
+        await ApplyAttributeFilterAndValidateAsync(CompanySpecifiedFilter, "Company Specified");
+    }
 }
+
+
+
 
     

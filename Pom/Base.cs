@@ -71,5 +71,17 @@ namespace SpecFlowProject.Pom
             }
             await Task.Run(()=>{});
         }
+        private static async Task<bool> WaitVisibleAsync(ILocator locator, int timeoutMs = 8000)
+        {
+            try
+            {
+                await locator.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = timeoutMs });
+                return true;
+            }
+            catch (TimeoutException)
+            {
+                return false;
+            }
+        }
     }
 }
