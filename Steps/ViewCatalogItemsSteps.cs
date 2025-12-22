@@ -170,5 +170,10 @@ namespace SpecFlowProject.Steps
         {
             await _viewhostedcatalogPage.ValidateAllAttributeFiltersAsync();
         }
+        [Then(@"Click on Sortby Functionality and Validation")]
+        public async Task Sortbyfun()
+        {
+            await _viewhostedcatalogPage.Sortbyfunctionalityandvalidation();
+        }
     }
 }    

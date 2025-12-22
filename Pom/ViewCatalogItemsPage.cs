@@ -117,12 +117,15 @@ public class ViewCatalogItemsPage: Base
     private ILocator PictureAvailableFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(6) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
     private ILocator CompanySpecifiedFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(7) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
     private ILocator SortByDropdown => Page.FrameLocator("#v4Container").Locator("#sort-by-dropdown").First;
-    private ILocator SortBySelectedText => Page.FrameLocator("#v4Container").Locator("#sort-by-dropdown .k-input-value-text, #sort-by-dropdown .k-input-inner").First;
-    private ILocator SortByListBox => Page.FrameLocator("#v4Container").Locator(".k-list-container ul[role='listbox']").First;
-    private ILocator SortByOptions => Page.FrameLocator("#v4Container").Locator(".k-list-container ul[role='listbox'] li[role='option'] span.k-list-item-text");
-    private ILocator ProductCards => Page.FrameLocator("#v4Container").Locator("div[id^='product-card-']");
-    private ILocator ProductCardsInFrame => Page.FrameLocator("#v4Container").Locator("div[id^='product-card-']");
-    private ILocator ProductCardsInPage => Page.FrameLocator("#v4Container").Locator("div[id^='product-card-']");
+    private ILocator Itemnumberdescending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(2)");
+    private ILocator Itemnumberascending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(1)");
+    private ILocator DescriptionAscending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(3)");
+    private ILocator DescriptionDescending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(4)");
+    private ILocator PriceAscending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(5)");
+    private ILocator PriceDescending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(6)");
+    private ILocator SortListBox => Page.FrameLocator("iframe#v4Container").Locator("ul[role='listbox']").First;
+    private ILocator Cards => Page.FrameLocator("iframe#v4Container").Locator("article[id^='product-card-']");
+
     public ViewCatalogItemsPage(IPage page) : base(page)
     {
         
@@ -781,7 +784,141 @@ public class ViewCatalogItemsPage: Base
         await ApplyAttributeFilterAndValidateAsync(PictureAvailableFilter, "Picture Available");
         await ApplyAttributeFilterAndValidateAsync(CompanySpecifiedFilter, "Company Specified");
     }
+    public enum SortField { ItemNumber, Description, Price }
+    public enum SortDir { Asc, Desc }
+    public async Task Sortbyfunctionalityandvalidation()
+    {
+        await WaitForAnyItemsAsync(timeoutMs: 30000);
+        await ApplySortAndValidateAsync(Itemnumberdescending, SortField.ItemNumber, SortDir.Desc);
+        await ApplySortAndValidateAsync(Itemnumberascending, SortField.ItemNumber, SortDir.Asc);
+        await ApplySortAndValidateAsync(DescriptionAscending, SortField.Description, SortDir.Asc);
+        await ApplySortAndValidateAsync(DescriptionDescending, SortField.Description, SortDir.Desc);
+        await ApplySortAndValidateAsync(PriceAscending, SortField.Price, SortDir.Asc);
+        await ApplySortAndValidateAsync(PriceDescending, SortField.Price, SortDir.Desc);
+    }
+    private async Task ApplySortAndValidateAsync(ILocator optionToClick, SortField field, SortDir dir)
+    {
+       
+        await SortByDropdown.ClickAsync();
+        await SortListBox.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 30000 });
+        await optionToClick.ClickAsync();
+        await SortListBox.WaitForAsync(new() { State = WaitForSelectorState.Hidden, Timeout = 30000 });
+        await WaitUntilSortedAsync(field, dir, timeoutMs: 30000, pollMs: 400);
+    }
+    private async Task WaitForAnyItemsAsync(int timeoutMs)
+    {
+        await Cards.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = timeoutMs });
+    }
+    private async Task WaitUntilSortedAsync(SortField field, SortDir dir, int timeoutMs, int pollMs)
+    {
+        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+        List<int>? lastInts = null;
+        List<string>? lastStrings = null;
+        List<decimal>? lastPrices = null;
+        while (DateTime.UtcNow < deadline)
+        {
+            bool ok;
+            switch (field)
+            {
+                case SortField.ItemNumber:
+                    lastInts = await GetItemNumbersAsync();
+                    ok = lastInts.Count > 1 && IsSorted(lastInts, dir);
+                    break;
+                case SortField.Description:
+                    lastStrings = await GetDescriptionsAsync();
+                    ok = lastStrings.Count > 1 && IsSortedStrings(lastStrings, dir);
+                    break;
+                case SortField.Price:
+                    lastPrices = await GetPricesAsync();
+                    ok = lastPrices.Count > 1 && IsSorted(lastPrices, dir);
+                    break;
+                default:
+                    ok = false;
+                    break;
+            }
+            if (ok) return;
+            await Task.Delay(pollMs);
+        }
+ 
+        if (field == SortField.ItemNumber && lastInts != null)
+            Assert.Fail($"Timed out waiting for Item # sorted {dir}. Last seen: {string.Join(", ", lastInts)}");
+        if (field == SortField.Description && lastStrings != null)
+            Assert.Fail($"Timed out waiting for Description sorted {dir}. Last seen: {string.Join(" | ", lastStrings)}");
+        if (field == SortField.Price && lastPrices != null)
+            Assert.Fail($"Timed out waiting for Price sorted {dir}. Last seen: {string.Join(", ", lastPrices)}");
+        Assert.Fail($"Timed out waiting for {field} sorted {dir}.");
+    }
+    private async Task<List<int>> GetItemNumbersAsync()
+    {
+        var ids = await Cards.EvaluateAllAsync<string[]>("els => els.map(e => e.id).filter(Boolean)");
+        var rx = new Regex(@"product-card-(\d+)", RegexOptions.IgnoreCase);
+        var nums = new List<int>();
+        foreach (var id in ids)
+        {
+            var m = rx.Match(id);
+            if (m.Success && int.TryParse(m.Groups[1].Value, out var n))
+                nums.Add(n);
+        }
+        return nums;
+    }
+    private async Task<List<string>> GetDescriptionsAsync()
+    {
+        var count = await Cards.CountAsync();
+        var list = new List<string>();
+        for (int i = 0; i < count; i++)
+        {
+            var card = Cards.Nth(i);
+            var descLoc = card.Locator("p[id$='-description']").First;
+            if (await descLoc.CountAsync() == 0) continue;
+            var desc = (await descLoc.InnerTextAsync()).Trim();
+            if (!string.IsNullOrWhiteSpace(desc))
+                list.Add(desc);
+        }
+        return list;
+    }
+    private async Task<List<decimal>> GetPricesAsync()
+    {
+        var count = await Cards.CountAsync();
+        var list = new List<decimal>();
+        var moneyRx = new Regex(@"\$\s*(\d+(?:,\d{3})*(?:\.\d{2})?)");
+        for (int i = 0; i < count; i++)
+        {
+            var card = Cards.Nth(i);
+            var priceLoc = card.Locator("text=/\\$\\s*\\d+(?:,\\d{3})*(?:\\.\\d{2})?/").First;
+            if (await priceLoc.CountAsync() == 0) continue;
+            var t = await priceLoc.InnerTextAsync();
+            var m = moneyRx.Match(t);
+            if (!m.Success) continue;
+            var raw = m.Groups[1].Value.Replace(",", "");
+            if (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out var v))
+                list.Add(v);
+        }
+        return list;
+    }
+    private static bool IsSorted<T>(List<T> list, SortDir dir) where T : IComparable<T>
+    {
+        if (list.Count < 2) return false;
+        for (int i = 1; i < list.Count; i++)
+        {
+            int cmp = list[i].CompareTo(list[i - 1]);
+            if (dir == SortDir.Asc && cmp < 0) return false;
+            if (dir == SortDir.Desc && cmp > 0) return false;
+        }
+        return true;
+    }
+    private static bool IsSortedStrings(List<string> list, SortDir dir)
+    {
+        if (list.Count < 2) return false;
+        for (int i = 1; i < list.Count; i++)
+        {
+            int cmp = string.Compare(list[i], list[i - 1], StringComparison.OrdinalIgnoreCase);
+            if (dir == SortDir.Asc && cmp < 0) return false;
+            if (dir == SortDir.Desc && cmp > 0) return false;
+        }
+        return true;
+    }
 }
+
 
 
 

@@ -155,3 +155,12 @@ Scenario Outline: Verify Attribute Column Filters
 	Then Click All Suppliers and Select Hosted Catalog
 	Then Select the Attribute and Validate the Attributes in the Attribute Column
 
+@SortbyFunctionality
+Scenario Outline: Verify Sort By Functionality
+	Given Open the Web url
+    Then Login to site with username and password
+    Then HomePage Loaded
+	Then Click All Suppliers and Select Hosted Catalog
+	Then Click Picture View Tab
+	Then Click on Sortby Functionality and Validation
+	 	
