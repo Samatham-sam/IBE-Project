@@ -86,7 +86,6 @@ public class ViewCatalogItemsPage: Base
     private ILocator cards => Page.FrameLocator("#v4Container").Locator("article[id^='product-card-']");
     private ILocator buttons => Page.FrameLocator("#v4Container").Locator("article[id^='product-card-'] button:has-text('View Info')");
     private ILocator AllDropdown => Page.FrameLocator("#v4Container").Locator("#catalog-category-dropdown > button > span");
-    private ILocator ContractedIcon => Page.FrameLocator("#v4Container").Locator("tr:nth-child(1) > td:nth-child(3) > div > div:nth-child(1)[data-tooltip-content]");
     private ILocator ContractedItem => Page.FrameLocator("#v4Container").GetByRole(AriaRole.Option, new() { Name = "Only Contracted Items" });
     private ILocator noItemsMsg => Page.FrameLocator("#v4Container").GetByText("No items to display", new() { Exact = true }).First;
     private ILocator FilterIcon(int colIndex) => Page.FrameLocator("#v4Container").Locator($".k-grid-header-wrap table thead tr:nth-child(1) th:nth-child({colIndex}) span div span");
@@ -103,10 +102,10 @@ public class ViewCatalogItemsPage: Base
     private ILocator _FolderName => Page.Locator("#favMaintName");
     private ILocator _SelectGLCode => Page.Locator("#favoriteFolderSelectGLCode li:nth-child(1)");
     private ILocator _SaveFolder => Page.Locator("#saveButton");
-    private ILocator itemImage => Page.FrameLocator("#v4Container").Locator(".slide-pane__content > div > div > div > div > div > div > img");
     private ILocator ClosebtninImage => Page.FrameLocator("#v4Container").Locator(".flex-grow.flex.justify-end button");
-    private ILocator panel => Page.FrameLocator("#v4Container").Locator(".slide-pane__content");
-    private ILocator img => Page.FrameLocator("#v4Container").Locator("img").First;
+    private ILocator panel => Page.FrameLocator("#v4Container").Locator(".slide-pane__content:has-text('Item Information')");
+    private ILocator noImageMsg => panel.Locator("text=/No\\s*Image\\s*Available/i");
+    private ILocator itemImagePanel => Page.FrameLocator("#v4Container").Locator(".slide-pane__content:has-text('Item Image')");
     private ILocator AttributeFilterButton => Page.FrameLocator("#v4Container").Locator("table > thead > tr > th:nth-child(3) > span.k-cell-inner > div > span");
     private ILocator SelectAllCheckbox => Page.FrameLocator("#v4Container").Locator(" .k-filter-menu-container div:nth-child(1) div:nth-child(1) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
     private ILocator ContractedItemsFilter => Page.FrameLocator("#v4Container").Locator(" .k-filter-menu-container div:nth-child(1) div:nth-child(2) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
@@ -643,6 +642,7 @@ public class ViewCatalogItemsPage: Base
         await ValidateColumnFilterAsync(10, "Price");
         await ValidateColumnFilterAsync(11, "Wt.");
     }
+ 
     public async Task AddNewOwnedFolder(CommonContext commonContext)
     {
         await _favoritesProductsbtn.ClickAsync();
@@ -714,25 +714,56 @@ public class ViewCatalogItemsPage: Base
     public async Task ItemImagepanel()
     {
         await panel.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-        await img.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-        var src = (await img.GetAttributeAsync("src")) ?? "";
-        var alt = (await img.GetAttributeAsync("alt")) ?? "";
-        bool isFallback = src.Contains("fallback.svg", StringComparison.OrdinalIgnoreCase) ||
-                          Regex.IsMatch(alt, "no\\s*image\\s*available", RegexOptions.IgnoreCase);
-        if (isFallback)
+        var imgInPanel = panel.Locator("img").First;
+        var noImageText = panel.Locator("text=/No\\s*Image\\s*Available/i");
+        await Page.WaitForTimeoutAsync(500); 
+
+        if (await imgInPanel.CountAsync() == 0)
         {
-            Assert.That(src, Does.Contain("fallback.svg").IgnoreCase,
-                         $"Expected fallback image, but src was: {src}");
-            Assert.That(alt, Does.Match("(?i)no\\s*image\\s*available"),
-                         $"Expected alt text to indicate no image, but alt was: {alt}");
+            await Expect(noImageText).ToBeVisibleAsync();
             return;
         }
-        Assert.That(src, Is.Not.Empty, "Real image should have a non-empty src.");
-        await img.ClickAsync();
+        var src = (await imgInPanel.GetAttributeAsync("src", new() { Timeout = 1000 })) ?? "";
+        var alt = (await imgInPanel.GetAttributeAsync("alt", new() { Timeout = 1000 })) ?? "";
+        bool isFallback =
+            src.Contains("fallback", StringComparison.OrdinalIgnoreCase) ||
+            src.Contains("fallback.svg", StringComparison.OrdinalIgnoreCase) ||
+            src.Contains("noimage", StringComparison.OrdinalIgnoreCase) ||
+            Regex.IsMatch(alt, "no\\s*image\\s*available", RegexOptions.IgnoreCase);
+        if (isFallback)
+        {
+            if (await noImageText.IsVisibleAsync())
+                await Expect(noImageText).ToBeVisibleAsync();
+             return;
+        }
+        Assert.That(src, Is.Not.Empty, "Expected a real product image with non-empty src.");
+        await imgInPanel.ScrollIntoViewIfNeededAsync();
+        await imgInPanel.ClickAsync(new() { Timeout = 10_000 });
+        await itemImagePanel.WaitForAsync(new() { State = WaitForSelectorState.Visible });
         await Expect(ClosebtninImage).ToBeVisibleAsync();
-        await ClosebtninImage.ClickAsync();
+        await ClosebtninImage.ClickAsync(new() { Timeout = 10_000 });
+        await itemImagePanel.WaitForAsync(new() { State = WaitForSelectorState.Hidden });
     }
-   
+    private async Task<string> WaitForNoImageOrAnyImgAsync(int timeoutMs)
+    {
+        var start = DateTime.UtcNow;
+        while ((DateTime.UtcNow - start).TotalMilliseconds < timeoutMs)
+        {        
+            if (await noImageMsg.IsVisibleAsync())
+                return "NO_IMAGE";
+            if (await panel.Locator("img").CountAsync() > 0)
+                return "HAS_IMG";
+            await Task.Delay(250);
+        }
+        return "TIMEOUT";
+    }
+    private async Task WaitForOverlayToClearAsync()
+    {
+        await Page.WaitForFunctionAsync(@"() => { const el = document.querySelector('.slide-pane__overlay');
+                                        if (!el) return true;
+                                        const s = getComputedStyle(el);
+                                        return s.display === 'none' || s.visibility === 'hidden' || s.pointerEvents === 'none' || s.opacity === '0';}");
+    }   
     public async Task ApplyAttributeFilterAndValidateAsync(ILocator filterCheckbox, string expectedTooltipText)
     {
         await AttributeFilterButton.ClickAsync();

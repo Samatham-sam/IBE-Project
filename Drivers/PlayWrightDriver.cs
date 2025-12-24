@@ -1,46 +1,57 @@
 using Microsoft.Playwright;
 using NUnit.Framework;
- 
+
 namespace SpecFlowProject.Drivers
 {
-    public class PlayWrightDriver
+    public class PlayWrightDriver:IDisposable
     {
-        private IPlaywright? _playwright;
-        private IBrowser? _browser;
-        private IPage? _page;
- 
-        public async Task CreatePlaywright()
+        
+        private IPlaywright? playwright;
+        private IBrowser? browser;
+        private IBrowserContext? context;
+
+        public BrowserTypeLaunchOptions BrowserOptions = new()
         {
-            _playwright = await Playwright.CreateAsync();
-        }
- 
+            Headless = bool.Parse(TestContext.Parameters["Headless"]!),
+            SlowMo = 2000,
+            Timeout = 100000,
+            Channel = TestContext.Parameters["Channel"]!,
+        };
+
         public void Dispose()
         {
-            _browser?.CloseAsync();
+            browser?.CloseAsync();
         }
- 
+
+        public async Task<IPlaywright> CreatePlaywright()
+        {
+            playwright = await Playwright.CreateAsync();
+            return playwright;
+        }
+
         public async Task<IPage> CreateBrowserAndPage(string browserType)
         {
-            if (string.IsNullOrEmpty(browserType))
+           
+            browser = browserType switch
             {
-                throw new ArgumentNullException(nameof(browserType), "Browser type cannot be null or empty.");
-            }
- 
-            if (_playwright == null)
-            {
-                throw new InvalidOperationException("Playwright has not been initialized. Call CreatePlaywright() first.");
-            }
- 
-            _browser = browserType.ToLower() switch
-            {
-                "chromium" => await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = false }),
-                "firefox" => await _playwright.Firefox.LaunchAsync(new BrowserTypeLaunchOptions { Headless = false }),
-                "webkit" => await _playwright.Webkit.LaunchAsync(new BrowserTypeLaunchOptions { Headless = false }),
-                _ => throw new ArgumentException($"Unsupported browser type: {browserType}")
+                "Chromium" => await playwright!.Chromium.LaunchAsync(BrowserOptions),
+                "Firefox" => await playwright!.Firefox.LaunchAsync(BrowserOptions),
+                "Safari" => await playwright!.Webkit.LaunchAsync(BrowserOptions),
+                _ => throw new System.ArgumentException($"The parameter for Browser is not correct, please provide Chromium, Firefox or Safari."),
             };
- 
-            _page = await _browser.NewPageAsync();
-            return _page;
+
+            context = await browser.NewContextAsync(new BrowserNewContextOptions
+            {
+                ViewportSize = new ViewportSize { Width = 1350, Height = 800 }
+                //StorageStatePath = "./auth/state.json"
+            });
+
+            return await context.NewPageAsync();
+        }
+
+        public async Task<IAPIRequestContext> CreateAPIContext(APIRequestNewContextOptions APIOptions)
+        {
+            return await playwright!.APIRequest.NewContextAsync(APIOptions);
         }
     }
 }

@@ -163,4 +163,3 @@ Scenario Outline: Verify Sort By Functionality
 	Then Click All Suppliers and Select Hosted Catalog
 	Then Click Picture View Tab
 	Then Click on Sortby Functionality and Validation
-	 	
