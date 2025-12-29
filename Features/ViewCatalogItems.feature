@@ -50,6 +50,7 @@ Scenario Outline: Verify user is navigate to the Item Information panel
 	Given Open the Web url 
 	Then Login to site with username and password
 	Then HomePage Loaded
+	Then Create Buyers Owned Folder
     Then Click All Suppliers and Select Hosted Catalog
 	Then Select Description Hyperlink button
 	Then Validate the Item Image Information panel
@@ -72,6 +73,7 @@ Scenario Outline: Verify Add to Favorite Functionality in the Picture View
 	Given Open the Web url 
 	Then Login to site with username and password
 	Then HomePage Loaded
+	Then Create Buyers Owned Folder
     Then Click All Suppliers and Select Hosted Catalog
 	Then Click Picture View Tab
 	Then Select Checkbox 
@@ -94,6 +96,7 @@ Scenario Outline: Verify Add to Favorites functionality from picture view in the
  	Given Open the Web url 
 	Then Login to site with username and password
 	Then HomePage Loaded
+	Then Create Buyers Owned Folder
     Then Click All Suppliers and Select Hosted Catalog
 	Then Click Picture View Tab
 	Then Select View Info button
