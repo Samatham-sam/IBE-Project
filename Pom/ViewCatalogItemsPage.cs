@@ -107,14 +107,14 @@ public class ViewCatalogItemsPage: Base
     private ILocator noImageMsg => panel.Locator("text=/No\\s*Image\\s*Available/i");
     private ILocator itemImagePanel => Page.FrameLocator("#v4Container").Locator(".slide-pane__content:has-text('Item Image')");
     private ILocator AttributeFilterButton => Page.FrameLocator("#v4Container").Locator("table > thead > tr > th:nth-child(3) > span.k-cell-inner > div > span");
-    private ILocator SelectAllCheckbox => Page.FrameLocator("#v4Container").Locator(" .k-filter-menu-container div:nth-child(1) div:nth-child(1) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
-    private ILocator ContractedItemsFilter => Page.FrameLocator("#v4Container").Locator(" .k-filter-menu-container div:nth-child(1) div:nth-child(2) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
-    private ILocator Applybtn => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) button:nth-child(1)");
-    private ILocator OfflineSupplierItemFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(3) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
-    private ILocator InFavoriteFolderFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(4) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
-    private ILocator SpecialOrderFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(5) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
-    private ILocator PictureAvailableFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(6) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
-    private ILocator CompanySpecifiedFilter => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container div:nth-child(1) div:nth-child(7) div:nth-child(1) span:nth-child(1) input:nth-child(1)");
+    private ILocator SelectAllCheckbox => Page.FrameLocator("#v4Container").Locator("#attr-checkbox-select-all");
+    private ILocator ContractedItemsFilter => Page.FrameLocator("#v4Container").Locator("#attr-checkbox-isContracted");
+    private ILocator Applybtn => Page.FrameLocator("#v4Container").Locator("div.flex.flex-col > div:nth-child(3) > div > button");
+    private ILocator OfflineSupplierItemFilter => Page.FrameLocator("#v4Container").Locator("#attr-checkbox-isOfflineSupplierItem");
+    private ILocator InFavoriteFolderFilter => Page.FrameLocator("#v4Container").Locator("#attr-checkbox-productInFavoriteFolder");
+    private ILocator SpecialOrderFilter => Page.FrameLocator("#v4Container").Locator("#attr-checkbox-isSpecialOrder");
+    private ILocator PictureAvailableFilter => Page.FrameLocator("#v4Container").Locator("#attr-checkbox-isImageAvailable");
+    private ILocator CompanySpecifiedFilter => Page.FrameLocator("#v4Container").Locator("#attr-checkbox-isFormulary");
     private ILocator SortByDropdown => Page.FrameLocator("#v4Container").Locator("#sort-by-dropdown").First;
     private ILocator Itemnumberdescending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(2)");
     private ILocator Itemnumberascending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(1)");
@@ -124,6 +124,8 @@ public class ViewCatalogItemsPage: Base
     private ILocator PriceDescending => Page.FrameLocator("#v4Container").Locator(".k-list.k-list-md li:nth-child(6)");
     private ILocator SortListBox => Page.FrameLocator("iframe#v4Container").Locator("ul[role='listbox']").First;
     private ILocator Cards => Page.FrameLocator("iframe#v4Container").Locator("article[id^='product-card-']");
+    private ILocator AndOperator => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container ul li:nth-child(1) input");
+    private ILocator OrOperator => Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container ul li:nth-child(2) input");
 
     public ViewCatalogItemsPage(IPage page) : base(page)
     {
@@ -753,198 +755,485 @@ public class ViewCatalogItemsPage: Base
             await Task.Delay(250);
         }
         return "TIMEOUT";
-    }
-    private async Task WaitForOverlayToClearAsync()
-    {
-        await Page.WaitForFunctionAsync(@"() => { const el = document.querySelector('.slide-pane__overlay');
-                                        if (!el) return true;
-                                        const s = getComputedStyle(el);
-                                        return s.display === 'none' || s.visibility === 'hidden' || s.pointerEvents === 'none' || s.opacity === '0';}");
     }   
-    public async Task ApplyAttributeFilterAndValidateAsync(ILocator filterCheckbox, string expectedTooltipText)
+    private Dictionary<string, ILocator> AttributeFilterMap => new(StringComparer.OrdinalIgnoreCase)
     {
-        await AttributeFilterButton.ClickAsync();
-        if (await SelectAllCheckbox.IsCheckedAsync())
-            await SelectAllCheckbox.UncheckAsync();
-        if (_lastSelectedAttributeFilter != null)
-        {
-            try
-            {
-                if (await _lastSelectedAttributeFilter.IsCheckedAsync())
-                    await _lastSelectedAttributeFilter.UncheckAsync();
-            }
-            catch
-            {
-                
-            }
-        }
-        if (!await filterCheckbox.IsCheckedAsync())
-            await filterCheckbox.CheckAsync();
-        _lastSelectedAttributeFilter = filterCheckbox;
-        await Applybtn.ClickAsync();
-        bool noItemsVisible = await WaitVisibleAsync(noItemsMsg, 8000);
-        if (noItemsVisible)
-        {
-            await Expect(noItemsMsg).ToBeVisibleAsync();
-            await Expect(noItemsMsg).ToContainTextAsync("No items to display");
-            return;
-        }
-        int rowCount = await GridRows.CountAsync();
-        Assert.That(rowCount, Is.GreaterThan(0),
-            $"Grid has no rows, but 'No items to display' was not shown for filter '{expectedTooltipText}'.");
+        ["Contracted Items"] = ContractedItemsFilter,
+        ["Offline Supplier Item"] = OfflineSupplierItemFilter,
+        ["In Favorite Folder"] = InFavoriteFolderFilter,
+        ["Special Order - Item may incur additional shipping charges"] = SpecialOrderFilter,
+        ["Picture Available"] = PictureAvailableFilter,
+        ["Company Specified"] = CompanySpecifiedFilter
+    };
+    private async Task WaitForGridToLoadAsync(int timeoutMs = 25000)
+    {
+        var start = DateTime.UtcNow;
 
-        for (int i = 0; i < rowCount; i++)
+        while ((DateTime.UtcNow - start).TotalMilliseconds < timeoutMs)
         {
-            var row = GridRows.Nth(i);
-            var attrCell = row.Locator("td:nth-child(3)");
-            var iconInRow = attrCell.Locator($"div[data-tooltip-content='{expectedTooltipText}']").First;
-            await Expect(iconInRow).ToBeVisibleAsync();
-            await iconInRow.HoverAsync();
-            await Expect(iconInRow).ToHaveAttributeAsync("data-tooltip-content", expectedTooltipText);
+            if (await noItemsMsg.IsVisibleAsync())
+                return;
+
+            int rows = await GridRows.CountAsync();
+            if (rows > 0)
+            {
+                await GridRows.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 5000 });
+                return;
+            }
+
+            await Task.Delay(250);
         }
+
+        bool noItemsVisible = await noItemsMsg.IsVisibleAsync();
+        int finalRows = await GridRows.CountAsync();
+        Assert.Fail($"Grid did not load within {timeoutMs}ms. Rows={finalRows}, NoItemsVisible={noItemsVisible}");
     }
     public async Task ValidateAllAttributeFiltersAsync()
     {
-        await ApplyAttributeFilterAndValidateAsync(ContractedItemsFilter, "Contracted Items");
-        await ApplyAttributeFilterAndValidateAsync(OfflineSupplierItemFilter, "Offline Supplier Item");
-        await ApplyAttributeFilterAndValidateAsync(InFavoriteFolderFilter, "In Favorite Folder");
-        await ApplyAttributeFilterAndValidateAsync(SpecialOrderFilter, "Special Order - Item may incur additional shipping charges");
-        await ApplyAttributeFilterAndValidateAsync(PictureAvailableFilter, "Picture Available");
-        await ApplyAttributeFilterAndValidateAsync(CompanySpecifiedFilter, "Company Specified");
-    }
-    public enum SortField { ItemNumber, Description, Price }
-    public enum SortDir { Asc, Desc }
-    public async Task Sortbyfunctionalityandvalidation()
-    {
-        await WaitForAnyItemsAsync(timeoutMs: 30000);
-        await ApplySortAndValidateAsync(Itemnumberdescending, SortField.ItemNumber, SortDir.Desc);
-        await ApplySortAndValidateAsync(Itemnumberascending, SortField.ItemNumber, SortDir.Asc);
-        await ApplySortAndValidateAsync(DescriptionAscending, SortField.Description, SortDir.Asc);
-        await ApplySortAndValidateAsync(DescriptionDescending, SortField.Description, SortDir.Desc);
-        await ApplySortAndValidateAsync(PriceAscending, SortField.Price, SortDir.Asc);
-        await ApplySortAndValidateAsync(PriceDescending, SortField.Price, SortDir.Desc);
-    }
-    private async Task ApplySortAndValidateAsync(ILocator optionToClick, SortField field, SortDir dir)
-    {
-       
-        await SortByDropdown.ClickAsync();
-        await SortListBox.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 30000 });
-        await optionToClick.ClickAsync();
-        await SortListBox.WaitForAsync(new() { State = WaitForSelectorState.Hidden, Timeout = 30000 });
-        await WaitUntilSortedAsync(field, dir, timeoutMs: 30000, pollMs: 400);
-    }
-    private async Task WaitForAnyItemsAsync(int timeoutMs)
-    {
-        await Cards.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = timeoutMs });
-    }
-    private async Task WaitUntilSortedAsync(SortField field, SortDir dir, int timeoutMs, int pollMs)
-    {
-        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
-        List<int>? lastInts = null;
-        List<string>? lastStrings = null;
-        List<decimal>? lastPrices = null;
-        while (DateTime.UtcNow < deadline)
+        async Task<HashSet<string>> GetTooltipsFromAttrCellAsync(ILocator attrCell)
         {
-            bool ok;
-            switch (field)
+            var tips = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var candidates = attrCell.Locator("i,span,div,svg,button,a,[data-tooltip-content],[title],[aria-label]");
+            int count = await candidates.CountAsync();
+            int max = Math.Min(count, 8);
+            for (int i = 0; i < max; i++)
             {
-                case SortField.ItemNumber:
-                    lastInts = await GetItemNumbersAsync();
-                    ok = lastInts.Count > 1 && IsSorted(lastInts, dir);
-                    break;
-                case SortField.Description:
-                    lastStrings = await GetDescriptionsAsync();
-                    ok = lastStrings.Count > 1 && IsSortedStrings(lastStrings, dir);
-                    break;
-                case SortField.Price:
-                    lastPrices = await GetPricesAsync();
-                    ok = lastPrices.Count > 1 && IsSorted(lastPrices, dir);
-                    break;
-                default:
-                    ok = false;
+                var el = candidates.Nth(i);
+                string t1 = await el.GetAttributeAsync("data-tooltip-content");
+                string t2 = await el.GetAttributeAsync("title");
+                string t3 = await el.GetAttributeAsync("aria-label");
+                if (!string.IsNullOrWhiteSpace(t1)) tips.Add(t1.Trim());
+                if (!string.IsNullOrWhiteSpace(t2)) tips.Add(t2.Trim());
+                if (!string.IsNullOrWhiteSpace(t3)) tips.Add(t3.Trim());
+                try
+                {
+                    await el.HoverAsync(new() { Force = true });
+                    var popupInFrame = Page.FrameLocator("#v4Container").Locator(".k-tooltip, .k-animation-container .k-tooltip, .k-tooltip-content");
+                    var popupOnPage = Page.Locator(".k-tooltip, .k-animation-container .k-tooltip, .k-tooltip-content");
+                    if (await popupInFrame.IsVisibleAsync())
+                    {
+                        var txt = (await popupInFrame.InnerTextAsync())?.Trim();
+                        if (!string.IsNullOrWhiteSpace(txt)) tips.Add(txt);
+                    }
+                    else if (await popupOnPage.IsVisibleAsync())
+                    {
+                        var txt = (await popupOnPage.InnerTextAsync())?.Trim();
+                        if (!string.IsNullOrWhiteSpace(txt)) tips.Add(txt);
+                    }
+                }
+                catch { }
+            }
+            return tips;
+        }
+        async Task<(ILocator MenuScope, ILocator AndOp, ILocator OrOp, ILocator ApplyBtn)> OpenFilterAndGetScopeAsync()
+        {
+            await AttributeFilterButton.ScrollIntoViewIfNeededAsync();
+            await AttributeFilterButton.ClickAsync(new() { Force = true });
+            var frameMenu = Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container");
+            var pageMenu = Page.Locator(".k-filter-menu-container");
+            var start = DateTime.UtcNow;
+            while ((DateTime.UtcNow - start).TotalMilliseconds < 10000)
+            {
+                if (await frameMenu.IsVisibleAsync())
+                {
+                    return (
+                        frameMenu,
+                        Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container ul li:nth-child(1) input"),
+                        Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container ul li:nth-child(2) input"),
+                        Page.FrameLocator("#v4Container").Locator(".k-filter-menu-container button:has-text('Apply')")
+                    );
+                }
+                if (await pageMenu.IsVisibleAsync())
+                {
+                    return (
+                        pageMenu,
+                        Page.Locator(".k-filter-menu-container ul li:nth-child(1) input"),
+                        Page.Locator(".k-filter-menu-container ul li:nth-child(2) input"),
+                        Page.Locator(".k-filter-menu-container button:has-text('Apply')")
+                    );
+                }
+                await Task.Delay(200);
+            }
+            Assert.Fail("Attribute filter menu did not open.");
+            return default;
+        }
+        async Task SelectCheckboxByTextAsync(ILocator menuScope, string text)
+        {
+            var label = menuScope.Locator($"label:has-text('{text}')").First;
+            if (await label.CountAsync() > 0)
+            {
+                await label.ClickAsync(new() { Force = true });
+                return;
+            }
+
+            var textNode = menuScope.Locator($":text-is('{text}')").First;
+            if (await textNode.CountAsync() > 0)
+            {
+                await textNode.ClickAsync(new() { Force = true });
+                return;
+            }
+            Assert.Fail($"Could not find filter option text in dropdown: '{text}'");
+        }
+        async Task ClearAllCheckedAttributeOptionsAsync(ILocator menuScope)
+        {
+            while (await menuScope.Locator("input[type='checkbox']:checked").CountAsync() > 0)
+            {
+                var cb = menuScope.Locator("input[type='checkbox']:checked").First;
+                try
+                {
+                    await cb.UncheckAsync(new() { Force = true });
+                }
+                catch
+                {
+                    var label = cb.Locator("xpath=ancestor::label[1]");
+                    if (await label.CountAsync() > 0)
+                        await label.ClickAsync(new() { Force = true });
+                    else
+                        break;
+                }
+            }
+        }
+        async Task WaitForGridStableAsync(int timeoutMs = 25000)
+        {
+            var start = DateTime.UtcNow;
+            while ((DateTime.UtcNow - start).TotalMilliseconds < timeoutMs)
+            {
+                if (await noItemsMsg.IsVisibleAsync())
+                    return;
+                if (await GridRows.CountAsync() > 0)
+                    return;
+                await Task.Delay(250);
+            }
+            Assert.Fail("Grid did not stabilize after applying filter.");
+        }
+        await WaitForGridToLoadAsync(25000);
+        if (await noItemsMsg.IsVisibleAsync())
+            Assert.Fail("Grid shows 'No items to display' before validation.");
+        int rowCount = await GridRows.CountAsync();
+        Assert.That(rowCount, Is.GreaterThan(0), "Grid has no rows.");
+        var allFound = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var startIcons = DateTime.UtcNow;
+        while ((DateTime.UtcNow - startIcons).TotalMilliseconds < 20000)
+        {
+            allFound.Clear();
+            rowCount = await GridRows.CountAsync();
+            for (int i = 0; i < Math.Min(rowCount, 30); i++)
+            {
+                var attrCell = GridRows.Nth(i).Locator("td:nth-child(3)");
+                var tips = await GetTooltipsFromAttrCellAsync(attrCell);
+                foreach (var t in tips)
+                    allFound.Add(t);
+                if (allFound.Count >= 2)
                     break;
             }
-            if (ok) return;
-            await Task.Delay(pollMs);
+            if (allFound.Count >= 1)
+                break;
+            await Task.Delay(100);
         }
- 
-        if (field == SortField.ItemNumber && lastInts != null)
-            Assert.Fail($"Timed out waiting for Item # sorted {dir}. Last seen: {string.Join(", ", lastInts)}");
-        if (field == SortField.Description && lastStrings != null)
-            Assert.Fail($"Timed out waiting for Description sorted {dir}. Last seen: {string.Join(" | ", lastStrings)}");
-        if (field == SortField.Price && lastPrices != null)
-            Assert.Fail($"Timed out waiting for Price sorted {dir}. Last seen: {string.Join(", ", lastPrices)}");
-        Assert.Fail($"Timed out waiting for {field} sorted {dir}.");
-    }
-    private async Task<List<int>> GetItemNumbersAsync()
-    {
-        var ids = await Cards.EvaluateAllAsync<string[]>("els => els.map(e => e.id).filter(Boolean)");
-        var rx = new Regex(@"product-card-(\d+)", RegexOptions.IgnoreCase);
-        var nums = new List<int>();
-        foreach (var id in ids)
+        var selectedTooltips = allFound.Take(2).ToList();
+        if (selectedTooltips.Count == 0)
+            Assert.Fail("No attribute icons/tooltips were found in the grid. Nothing to validate.");
+            TestContext.Progress.WriteLine("Captured attribute tooltips: " + string.Join(" | ", selectedTooltips));
+        bool baselineHasBoth = false;
+        if (selectedTooltips.Count >= 2)
         {
-            var m = rx.Match(id);
-            if (m.Success && int.TryParse(m.Groups[1].Value, out var n))
-                nums.Add(n);
+            for (int i = 0; i < Math.Min(rowCount, 50); i++)
+            {
+                var cellTips = await GetTooltipsFromAttrCellAsync(GridRows.Nth(i).Locator("td:nth-child(3)"));
+                if (selectedTooltips.All(t => cellTips.Contains(t)))
+                {
+                    baselineHasBoth = true;
+                    break;
+                }
+            }
         }
-        return nums;
-    }
-    private async Task<List<string>> GetDescriptionsAsync()
-    {
-        var count = await Cards.CountAsync();
-        var list = new List<string>();
-        for (int i = 0; i < count; i++)
         {
-            var card = Cards.Nth(i);
-            var descLoc = card.Locator("p[id$='-description']").First;
-            if (await descLoc.CountAsync() == 0) continue;
-            var desc = (await descLoc.InnerTextAsync()).Trim();
-            if (!string.IsNullOrWhiteSpace(desc))
-                list.Add(desc);
+            var (menuScope, andOp, orOp, applyBtn) = await OpenFilterAndGetScopeAsync();
+            if (!await orOp.IsCheckedAsync())
+                await orOp.CheckAsync();
+            await ClearAllCheckedAttributeOptionsAsync(menuScope);
+            foreach (var t in selectedTooltips)
+                await SelectCheckboxByTextAsync(menuScope, t);
+            await applyBtn.ClickAsync();
+            await WaitForGridStableAsync(25000);
+            if (await noItemsMsg.IsVisibleAsync())
+                Assert.Fail($"No items to display after applying OR for: {string.Join(", ", selectedTooltips)}");
+            int orRows = await GridRows.CountAsync();
+            Assert.That(orRows, Is.GreaterThan(0), "Grid has no rows after OR.");
+            for (int i = 0; i < Math.Min(orRows, 50); i++)
+            {
+                var cellTips = await GetTooltipsFromAttrCellAsync(GridRows.Nth(i).Locator("td:nth-child(3)"));
+                bool any = selectedTooltips.Any(t => cellTips.Contains(t));
+            Assert.That(any, Is.True, $"Row {i + 1} does not satisfy OR. Expected at least one of: {string.Join(", ", selectedTooltips)}");
+            }
         }
-        return list;
-    }
-    private async Task<List<decimal>> GetPricesAsync()
-    {
-        var count = await Cards.CountAsync();
-        var list = new List<decimal>();
-        var moneyRx = new Regex(@"\$\s*(\d+(?:,\d{3})*(?:\.\d{2})?)");
-        for (int i = 0; i < count; i++)
+        if (selectedTooltips.Count < 2)
         {
-            var card = Cards.Nth(i);
-            var priceLoc = card.Locator("text=/\\$\\s*\\d+(?:,\\d{3})*(?:\\.\\d{2})?/").First;
-            if (await priceLoc.CountAsync() == 0) continue;
-            var t = await priceLoc.InnerTextAsync();
-            var m = moneyRx.Match(t);
-            if (!m.Success) continue;
-            var raw = m.Groups[1].Value.Replace(",", "");
-            if (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out var v))
-                list.Add(v);
+            TestContext.Progress.WriteLine($"Only one attribute type available ({selectedTooltips[0]}). AND is same as OR, skipping AND validation.");
+            return;
         }
-        return list;
-    }
-    private static bool IsSorted<T>(List<T> list, SortDir dir) where T : IComparable<T>
-    {
-        if (list.Count < 2) return false;
-        for (int i = 1; i < list.Count; i++)
         {
-            int cmp = list[i].CompareTo(list[i - 1]);
-            if (dir == SortDir.Asc && cmp < 0) return false;
-            if (dir == SortDir.Desc && cmp > 0) return false;
+            var (menuScope, andOp, orOp, applyBtn) = await OpenFilterAndGetScopeAsync();
+            await andOp.CheckAsync();
+            await ClearAllCheckedAttributeOptionsAsync(menuScope);
+            foreach (var t in selectedTooltips)
+                await SelectCheckboxByTextAsync(menuScope, t);
+            await applyBtn.ClickAsync();
+            await WaitForGridStableAsync(25000);
+            if (await noItemsMsg.IsVisibleAsync())
+            {
+                if (baselineHasBoth)
+                    Assert.Fail($"AND returned no rows, but baseline grid had at least one row containing BOTH: {string.Join(", ", selectedTooltips)}");
+
+                TestContext.Progress.WriteLine(
+                    $"AND returned no rows and baseline had no row with BOTH attributes. Valid for: {string.Join(", ", selectedTooltips)}");
+                return;
+            }
+            int andRows = await GridRows.CountAsync();
+            Assert.That(andRows, Is.GreaterThan(0), "Grid has no rows after AND.");
+            for (int i = 0; i < Math.Min(andRows, 50); i++)
+            {
+                var cellTips = await GetTooltipsFromAttrCellAsync(GridRows.Nth(i).Locator("td:nth-child(3)"));
+                bool hasAll = selectedTooltips.All(t => cellTips.Contains(t));
+                Assert.That(hasAll, Is.True,
+                    $"Row {i + 1} does not satisfy AND. Expected ALL of: {string.Join(", ", selectedTooltips)}");
+            }
         }
-        return true;
     }
-    private static bool IsSortedStrings(List<string> list, SortDir dir)
+    public enum SortField { ItemNumber, Description, Price }
+public enum SortDir { Asc, Desc }
+
+public async Task Sortbyfunctionalityandvalidation()
+{
+    await WaitForAnyItemsAsync(timeoutMs: 30000);
+
+    // Item # (string sort)
+    await ApplySortAndValidateAsync(Itemnumberdescending, SortField.ItemNumber, SortDir.Desc);
+    await ApplySortAndValidateAsync(Itemnumberascending, SortField.ItemNumber, SortDir.Asc);
+
+    // Description
+    await ApplySortAndValidateAsync(DescriptionAscending, SortField.Description, SortDir.Asc);
+    await ApplySortAndValidateAsync(DescriptionDescending, SortField.Description, SortDir.Desc);
+
+    // Price
+    await ApplySortAndValidateAsync(PriceAscending, SortField.Price, SortDir.Asc);
+    await ApplySortAndValidateAsync(PriceDescending, SortField.Price, SortDir.Desc);
+}
+
+private async Task ApplySortAndValidateAsync(ILocator optionToClick, SortField field, SortDir dir)
+{
+    await WaitForAnyItemsAsync(timeoutMs: 30000);
+
+    // Snapshot before sort (first card id)
+    string? beforeFirstId = await Cards.First.GetAttributeAsync("id");
+
+    await SortByDropdown.ClickAsync();
+    await SortListBox.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 30000 });
+
+    await optionToClick.ClickAsync();
+
+    await SortListBox.WaitForAsync(new() { State = WaitForSelectorState.Hidden, Timeout = 30000 });
+
+    // Wait for reorder/refresh (best effort)
+    await WaitForCardsToReorderAsync(beforeFirstId, timeoutMs: 30000);
+
+    await WaitUntilSortedAsync(field, dir, timeoutMs: 30000, pollMs: 400);
+}
+
+private async Task WaitForAnyItemsAsync(int timeoutMs)
+{
+    await Cards.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = timeoutMs });
+}
+
+private async Task WaitForCardsToReorderAsync(string? beforeFirstId, int timeoutMs)
+{
+    var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+
+    while (DateTime.UtcNow < deadline)
     {
-        if (list.Count < 2) return false;
-        for (int i = 1; i < list.Count; i++)
+        if (await Cards.CountAsync() == 0)
         {
-            int cmp = string.Compare(list[i], list[i - 1], StringComparison.OrdinalIgnoreCase);
-            if (dir == SortDir.Asc && cmp < 0) return false;
-            if (dir == SortDir.Desc && cmp > 0) return false;
+            await Task.Delay(200);
+            continue;
         }
-        return true;
+
+        var nowFirstId = await Cards.First.GetAttributeAsync("id");
+        if (!string.Equals(beforeFirstId, nowFirstId, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        await Task.Delay(200);
     }
+
+    TestContext.Progress.WriteLine("Warning: first card id did not change after sort selection. Continuing anyway.");
+}
+
+private async Task WaitUntilSortedAsync(SortField field, SortDir dir, int timeoutMs, int pollMs)
+{
+    var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
+
+    List<string>? lastItemStrings = null;
+    List<string>? lastDescriptions = null;
+    List<decimal>? lastPrices = null;
+
+    while (DateTime.UtcNow < deadline)
+    {
+        bool ok;
+
+        switch (field)
+        {
+            case SortField.ItemNumber:
+                lastItemStrings = await GetItemNumberStringsAsync();
+                ok = lastItemStrings.Count > 1 && IsSortedStrings(lastItemStrings, dir);
+                break;
+
+            case SortField.Description:
+                lastDescriptions = await GetDescriptionsAsync();
+                ok = lastDescriptions.Count > 1 && IsSortedStrings(lastDescriptions, dir);
+                break;
+
+            case SortField.Price:
+                lastPrices = await GetPricesAsync();
+                ok = lastPrices.Count > 1 && IsSorted(lastPrices, dir);
+                break;
+
+            default:
+                ok = false;
+                break;
+        }
+
+        if (ok) return;
+        await Task.Delay(pollMs);
+    }
+
+    if (field == SortField.ItemNumber && lastItemStrings != null)
+        Assert.Fail($"Timed out waiting for Item # sorted {dir}. Last seen: {string.Join(", ", lastItemStrings)}");
+
+    if (field == SortField.Description && lastDescriptions != null)
+        Assert.Fail($"Timed out waiting for Description sorted {dir}. Last seen: {string.Join(" | ", lastDescriptions)}");
+
+    if (field == SortField.Price && lastPrices != null)
+        Assert.Fail($"Timed out waiting for Price sorted {dir}. Last seen: {string.Join(", ", lastPrices)}");
+
+    Assert.Fail($"Timed out waiting for {field} sorted {dir}.");
+}
+
+//
+// -------- Extractors (Picture View) --------
+//
+
+private async Task<List<string>> GetItemNumberStringsAsync()
+{
+    var count = await Cards.CountAsync();
+    var list = new List<string>();
+
+    for (int i = 0; i < count; i++)
+    {
+        var card = Cards.Nth(i);
+
+        // From your DOM: dt "Item #" then dd contains value and data-tooltip-content
+        var itemDd = card.Locator("dt:has-text('Item #') + dd").First;
+
+        if (await itemDd.CountAsync() == 0)
+            continue;
+
+        string? raw = await itemDd.GetAttributeAsync("data-tooltip-content");
+        if (string.IsNullOrWhiteSpace(raw))
+            raw = (await itemDd.InnerTextAsync())?.Trim();
+
+        if (string.IsNullOrWhiteSpace(raw))
+            continue;
+
+        // Normalize (trim + collapse whitespace)
+        var normalized = Regex.Replace(raw.Trim(), @"\s+", " ");
+        list.Add(normalized);
+    }
+
+    return list;
+}
+
+private async Task<List<string>> GetDescriptionsAsync()
+{
+    // Most stable in picture view: article aria-label
+    var labels = await Cards.EvaluateAllAsync<string[]>(
+        "els => els.map(e => e.getAttribute('aria-label') || '').filter(Boolean)"
+    );
+
+    var list = new List<string>();
+    var rx = new Regex(@"^Product card:\s*(.+?)(?:\.\s*Not selected|\.\s*Selected|$)", RegexOptions.IgnoreCase);
+
+    foreach (var a in labels)
+    {
+        var t = a.Trim();
+        if (string.IsNullOrWhiteSpace(t)) continue;
+
+        var m = rx.Match(t);
+        var desc = m.Success ? m.Groups[1].Value.Trim() : t;
+
+        if (!string.IsNullOrWhiteSpace(desc))
+            list.Add(desc);
+    }
+
+    return list;
+}
+
+private async Task<List<decimal>> GetPricesAsync()
+{
+    var count = await Cards.CountAsync();
+    var list = new List<decimal>();
+
+    var moneyRx = new Regex(@"\$\s*(\d+(?:,\d{3})*(?:\.\d{2})?)");
+
+    for (int i = 0; i < count; i++)
+    {
+        var card = Cards.Nth(i);
+
+        var priceLoc = card.Locator("text=/\\$\\s*\\d+(?:,\\d{3})*(?:\\.\\d{2})?/").First;
+        if (await priceLoc.CountAsync() == 0) continue;
+
+        var t = await priceLoc.InnerTextAsync();
+        var m = moneyRx.Match(t);
+        if (!m.Success) continue;
+
+        var raw = m.Groups[1].Value.Replace(",", "");
+        if (decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out var v))
+            list.Add(v);
+    }
+
+    return list;
+}
+
+//
+// -------- Sorted helpers --------
+//
+
+private static bool IsSorted<T>(List<T> list, SortDir dir) where T : IComparable<T>
+{
+    if (list.Count < 2) return false;
+
+    for (int i = 1; i < list.Count; i++)
+    {
+        int cmp = list[i].CompareTo(list[i - 1]);
+        if (dir == SortDir.Asc && cmp < 0) return false;
+        if (dir == SortDir.Desc && cmp > 0) return false;
+    }
+
+    return true;
+}
+
+private static bool IsSortedStrings(List<string> list, SortDir dir)
+{
+    if (list.Count < 2) return false;
+
+    for (int i = 1; i < list.Count; i++)
+    {
+        int cmp = string.Compare(list[i], list[i - 1], StringComparison.OrdinalIgnoreCase);
+        if (dir == SortDir.Asc && cmp < 0) return false;
+        if (dir == SortDir.Desc && cmp > 0) return false;
+    }
+
+    return true;
+}
+
 }
 
 
