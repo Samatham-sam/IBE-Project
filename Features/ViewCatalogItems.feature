@@ -46,7 +46,7 @@ Scenario Outline: Verify Add to Cart Functionality
 	Then Validate the items in the Shopping Cart page
 
 @ItemInformationpanelforAddtoFavorites
-Scenario Outline: Verify user is navigate to the Item Information panel
+Scenario Outline: Verify user is able to Add Favorite Items in the Item Information panel
 	Given Open the Web url 
 	Then Login to site with username and password
 	Then HomePage Loaded
