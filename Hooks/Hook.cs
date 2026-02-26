@@ -89,10 +89,33 @@ namespace SpecFlowProject.Hooks
         }
         [AfterTestRun]
          public static async Task AfterTest(){
-            await Task.Run(() =>{
-                string path = @".\\auth\\glcodes.txt"; 
-                File.Delete(path);
-            });
+                        try
+            {
+                // Build full path safely
+                var basePath = AppContext.BaseDirectory;
+                var authFolder = Path.Combine(basePath, "auth");
+                var filePath = Path.Combine(authFolder, "glcodes.txt");
+
+                // Check folder exists
+                if (Directory.Exists(authFolder))
+                {
+                    // Check file exists before deleting
+                    if (File.Exists(filePath))
+                    {
+                        File.Delete(filePath);
+                        Console.WriteLine("glcodes.txt deleted successfully.");
+                    }
+                }
+
+                // OPTIONAL: clean up entire auth folder if needed
+                // Directory.Delete(authFolder, true);
+
+            }
+            catch (Exception ex)
+            {
+                // Never let teardown crash the test run
+                Console.WriteLine("AfterTestRun cleanup error: " + ex.Message);
+            }
          }
         
       

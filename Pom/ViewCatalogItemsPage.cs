@@ -87,7 +87,7 @@ public class ViewCatalogItemsPage : Base
     private ILocator ContractedItem => V4.GetByRole(AriaRole.Option, new() { Name = "Only Contracted Items" });
     private ILocator noItemsMsg => V4.GetByText("No items to display", new() { Exact = true }).First;
     private ILocator GridRows => V4.Locator(".k-grid-content tbody tr");
-    private ILocator ContractedIconAnyRow => V4.Locator(".k-grid-content tbody [data-tooltip-content='Contracted Items']").First;
+    private ILocator ContractedIconAnyRow => V4.Locator(".k-grid-content tbody [data-tooltip-content='Contracted Item']").First;
     private ILocator FilterIcon(int colIndex) => V4.Locator($".k-grid-header-wrap table thead tr:nth-child(1) th:nth-child({colIndex}) span div span").First;
     private ILocator FilterInputSearch => V4.Locator(".k-filter-menu-container input").First;
     private ILocator PopupFilterButton => V4.Locator(".k-filter-menu-container div button:nth-child(2)").First;
@@ -114,7 +114,7 @@ public class ViewCatalogItemsPage : Base
     private string? _selectedFolderName;
     private string? _selectedItemNumberFromDesc;
     private List<string> _selectedItemNumbers = new();
-    private ILocator? _lastSelectedAttributeFilter;
+    private string _lastSelectedAttributeFilter;
     private async Task WaitUntilLoaderHidden(int timeoutMs = DefaultTimeoutMs)
     {
         var loaders = V4.Locator(".k-loading-mask, .k-loading-image, .k-loader, .k-loading-color");
@@ -641,7 +641,7 @@ public class ViewCatalogItemsPage : Base
             Assert.That(actualWeight, Is.EqualTo(NormalizeNumber(expected.Weight)), "Grid Weight mismatch");
         });
     }
-    public async Task ValidateOnlyContractedItems()
+public async Task ValidateOnlyContractedItems()
     {
         await AllDropdown.ClickAsync();
         await ContractedItem.ClickAsync();
@@ -661,10 +661,10 @@ public class ViewCatalogItemsPage : Base
         Assert.That(rowCount, Is.GreaterThan(0), "Grid has no rows, but 'No items to display' was not shown.");
         for (int i = 0; i < rowCount; i++)
         {
-            var iconInRow = GridRows.Nth(i).Locator("[data-tooltip-content='Contracted Items']");
+            var iconInRow = GridRows.Nth(i).Locator("[data-tooltip-content='Contracted Item']");
             await Expect(iconInRow).ToBeVisibleAsync();
             await iconInRow.HoverAsync();
-            await Expect(iconInRow).ToHaveAttributeAsync("data-tooltip-content", "Contracted Items");
+            await Expect(iconInRow).ToHaveAttributeAsync("data-tooltip-content", "Contracted Item");
         }
     }
     public async Task ValidateColumnFilterAsync(int colIndex, string columnName)
