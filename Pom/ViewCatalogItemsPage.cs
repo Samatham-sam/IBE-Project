@@ -8,6 +8,7 @@ using Microsoft.Playwright;
 using NUnit.Framework;
 using SpecFlowProject.BusinessObjects;
 using static Microsoft.Playwright.Assertions;
+using NUnit.Framework;
 
 namespace SpecFlowProject.Pom;
 public class ViewCatalogItemsPage : Base
@@ -18,8 +19,8 @@ public class ViewCatalogItemsPage : Base
     protected ILocator _marketPlaceLink => Page.Locator("h2:has-text('Marketplace')").Nth(0);
     private ILocator _AllSuppliers => Page.Locator(".nav-supplier-category ul li:nth-child(1)");
     private ILocator _Onlinesupplierbtn => Page.Locator("button:has-text('Online Suppliers')");
-    private ILocator _Offlinesupplierbtn => Page.Locator(".left-title button:nth-child(3)");
-    private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(1) > a");
+    private ILocator _Offlinesupplierbtn => Page.Locator(".left-title button:nth-child(4)");
+    private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(3) > a");
     private ILocator _Offlinecatalog => Page.Locator("a[href='/Buyer/Catalog/ProductList?catalogId=1742209193']");
     private ILocator _favoritesProductsbtn => Page.Locator("h2:has-text('Favorite Products')");
     private ILocator _CartItems => Page.Locator(".cartItems");
@@ -641,32 +642,45 @@ public class ViewCatalogItemsPage : Base
             Assert.That(actualWeight, Is.EqualTo(NormalizeNumber(expected.Weight)), "Grid Weight mismatch");
         });
     }
+
 public async Task ValidateOnlyContractedItems()
+{
+    await AllDropdown.ClickAsync();
+    await ContractedItem.ClickAsync();
+
+    await WaitUntilLoaderHidden();
+    await WaitForGridToLoadAsync();
+
+    if (await noItemsMsg.IsVisibleAsync())
     {
-        await AllDropdown.ClickAsync();
-        await ContractedItem.ClickAsync();
-        await WaitUntilLoaderHidden();
-        await WaitForGridToLoadAsync();
-        bool noItemsVisible = await WaitVisibleAsync(noItemsMsg, ShortTimeoutMs);
-        if (noItemsVisible)
-        {
-            await Expect(noItemsMsg).ToBeVisibleAsync();
-            await Expect(noItemsMsg).ToContainTextAsync("No items to display");
-            return;
-        }
-        bool iconVisible = await WaitVisibleAsync(ContractedIconAnyRow, ShortTimeoutMs);
-        Assert.That(iconVisible, Is.True,
-            "Expected contracted items icon to be visible, but neither contracted icon nor 'No items to display' appeared.");
-        int rowCount = await GridRows.CountAsync();
-        Assert.That(rowCount, Is.GreaterThan(0), "Grid has no rows, but 'No items to display' was not shown.");
-        for (int i = 0; i < rowCount; i++)
-        {
-            var iconInRow = GridRows.Nth(i).Locator("[data-tooltip-content='Contracted Item']");
-            await Expect(iconInRow).ToBeVisibleAsync();
-            await iconInRow.HoverAsync();
-            await Expect(iconInRow).ToHaveAttributeAsync("data-tooltip-content", "Contracted Item");
-        }
+        string message = (await noItemsMsg.InnerTextAsync())?.Trim();
+
+        Assert.Fail(
+            $"No contracted items found. Application displayed: '{message}'");
     }
+
+    int rowCount = await GridRows.CountAsync();
+
+    Assert.That(rowCount, Is.GreaterThan(0),
+        "Grid has no rows and no 'No items to display' message appeared.");
+
+    for (int i = 0; i < rowCount; i++)
+    {
+        var iconInRow = GridRows.Nth(i)
+            .Locator("div[data-tooltip-content='Contracted Item']");
+
+        await iconInRow.WaitForAsync(new()
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 5000
+        });
+
+        await iconInRow.HoverAsync();
+
+        await Expect(iconInRow)
+            .ToHaveAttributeAsync("data-tooltip-content", "Contracted Item");
+    }
+}
     public async Task ValidateColumnFilterAsync(int colIndex, string columnName)
     {
         await WaitUntilLoaderHidden();

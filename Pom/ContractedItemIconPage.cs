@@ -39,32 +39,57 @@ public class ContractedItemIconPage : Base
 
     private ILocator ContactedIconFavFolder => Page.Locator("#favoriteSummaryGrid span.iconifiedSpecialPrice");
 
-    public async Task<string> CopyContractedItemIdAndSearch()
+    private ILocator ClosePopup => Page.Locator(".ui-dialog.ui-widget.ui-widget-content.ui-corner-all.helpDialog.ui-draggable.ui-resizable.ui-dialog-buttons a");
+
+    private ILocator addToCartBtn => Page.Locator("#addToCartButton");
+
+    private ILocator addtoCartIcon => Page.Locator("#cartSummary > div.cartItems > i");
+
+    private ILocator CartFilter => Page.Locator("#tbFilter");
+
+public async Task<string> CopyContractedItemIdAndSearch()
+{
+    var rows = V4.Locator(".k-grid-content tbody tr");
+
+    await rows.First.WaitForAsync(new()
     {
-        await FirstRowItemId.WaitForAsync(new()
-        {
-            State = WaitForSelectorState.Visible,
-            Timeout = 15000
-        });
+        State = WaitForSelectorState.Visible,
+        Timeout = 15000
+    });
 
-        string itemId = (await FirstRowItemId.InnerTextAsync())?.Trim();
+    int rowCount = await rows.CountAsync();
 
-        if (string.IsNullOrWhiteSpace(itemId))
-            throw new Exception("Contracted Item ID is empty or not found.");
+    if (rowCount == 0)
+        throw new Exception("No contracted items found in grid.");
 
-        Console.WriteLine($"Captured Contracted Item ID: {itemId}");
+    var random = new Random();
+    int randomIndex = random.Next(rowCount);
 
-        await SearchBox.WaitForAsync(new()
-        {
-            State = WaitForSelectorState.Visible
-        });
+    Console.WriteLine($"Selected Random Row Index: {randomIndex}");
 
-        await SearchBox.FillAsync(string.Empty);
-        await SearchBox.FillAsync(itemId);
-        await SearchBox.PressAsync("Enter");
+    var randomRow = rows.Nth(randomIndex);
 
-        return itemId;
-    }
+    // Item ID is 5th column → index 4 (zero-based)
+    var itemIdCell = randomRow.Locator("td").Nth(4);
+
+    string itemId = (await itemIdCell.InnerTextAsync())?.Trim();
+
+    if (string.IsNullOrWhiteSpace(itemId))
+        throw new Exception("Contracted Item ID is empty or not found.");
+
+    Console.WriteLine($"Captured Random Contracted Item ID: {itemId}");
+
+    await SearchBox.WaitForAsync(new()
+    {
+        State = WaitForSelectorState.Visible
+    });
+
+    await SearchBox.FillAsync(string.Empty);
+    await SearchBox.FillAsync(itemId);
+    await SearchBox.PressAsync("Enter");
+
+    return itemId;
+}
 
     public async Task HoverAndValidateContractedIconTooltip()
     {
@@ -250,26 +275,89 @@ public async Task FilterItemsWithContractedItemIdInFavoriteFolderAsync(
 
     await ContactedIconFavFolder.HoverAsync();
 
-    await Page.WaitForTimeoutAsync(800);
+await Page.WaitForTimeoutAsync(300);
 
-    var tooltipId = await ContactedIconFavFolder
-        .GetAttributeAsync("aria-describedby");
+var tooltip = Page.Locator(".qtip-content:has-text('Contracted Item')");
 
-    if (string.IsNullOrEmpty(tooltipId))
-        throw new Exception("Tooltip not triggered. aria-describedby is null.");
+// Wait until tooltip is attached to DOM
+await tooltip.WaitForAsync(new()
+{
+    State = WaitForSelectorState.Attached,
+    Timeout = 10000
+});
 
-    var tooltip = Page.Locator($"#{tooltipId} .qtip-content");
+// Validate tooltip text
+string tooltipText = await tooltip.InnerTextAsync();
 
-    await tooltip.WaitForAsync(new()
+Assert.That(tooltipText.Trim(), Is.EqualTo("Contracted Item"));
+}
+    public async Task ClickAddToCartButtonAsync()
+    {
+        await addToCartBtn.ClickAsync();
+        await addtoCartIcon.ClickAsync();
+    }
+
+public async Task FilterAndValidateContractedIconInCartAsync(string itemId)
+{
+    // 🔹 Close popup safely if present
+    if (await ClosePopup.IsVisibleAsync())
+    {
+        await ClosePopup.ClickAsync();
+        await ClosePopup.WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+    }
+
+    // 🔹 Wait for cart filter
+    await CartFilter.WaitForAsync(new()
     {
         State = WaitForSelectorState.Visible,
-        Timeout = 5000
+        Timeout = 10000
     });
 
-    var tooltipText = await tooltip.InnerTextAsync();
+    // 🔹 Filter by item id
+    await CartFilter.FillAsync(string.Empty);
+    await CartFilter.FillAsync(itemId);
+    await CartFilter.PressAsync("Enter");
 
-    Assert.That(
-        tooltipText?.Trim(),
-        Is.EqualTo("Contracted Item"));
+    // 🔹 Locate filtered row (strict targeting)
+    var filteredRow = Page.Locator("table#tableCart tbody tr")
+        .Filter(new()
+        {
+            Has = Page.Locator("td.itemNumber", new() { HasText = itemId })
+        })
+        .First;
+
+    await filteredRow.WaitForAsync(new()
+    {
+        State = WaitForSelectorState.Visible,
+        Timeout = 10000
+    });
+
+    // 🔹 Validate contracted icon inside that row only
+    var contractedIcon = filteredRow.Locator("span.iconifiedSpecialPrice");
+
+    await Assertions.Expect(contractedIcon).ToBeVisibleAsync();
+
+await contractedIcon.HoverAsync();
+
+// Small delay for tooltip animation
+await Page.WaitForTimeoutAsync(300);
+
+// Use dynamic locator (no :visible, no hardcoded id)
+var tooltip = Page.Locator(".qtip-content:has-text('Contracted Item')");
+
+// Wait until attached to DOM
+await tooltip.WaitForAsync(new()
+{
+    State = WaitForSelectorState.Attached,
+    Timeout = 10000
+});
+
+// Validate tooltip text
+string tooltipText = await tooltip.InnerTextAsync();
+
+Console.WriteLine($"Tooltip text: {tooltipText}");
+
+Assert.That(tooltipText.Trim(), Is.EqualTo("Contracted Item"));
 }
+
 }

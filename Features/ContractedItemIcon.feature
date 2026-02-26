@@ -8,8 +8,8 @@ Scenario: Verify the contracted icon
     Then HomePage Loaded
     Then Click All Suppliers and Select Hosted Catalog
     Then Validate the Contracted Items
-    Then Copy the contracted item id and search it
-    Then Hover on contracted icon and validate tooltip
+    Then Copy the contracted item id and search it in the Search Products searchbox
+    Then Verify contracted icon and validate tooltip
 
 @SummaryView
 Scenario: Verify the contracted icon in summary view
@@ -18,9 +18,9 @@ Scenario: Verify the contracted icon in summary view
     Then HomePage Loaded
     Then Click All Suppliers and Select Hosted Catalog
     Then Validate the Contracted Items
-    Then Copy the contracted item id and search it
+    Then Copy the contracted item id and search it in the Search Products searchbox
     Then Click on Summary view button
-    Then Validate the Summary view page contracted icon
+    Then Verify contracted icon and validate tooltip on Summary View Page
 
 @ContractedIconFavoriteFolder
 Scenario: Verify the contracted icon in favorite folder
@@ -29,12 +29,24 @@ Scenario: Verify the contracted icon in favorite folder
     Then HomePage Loaded
     Then Click All Suppliers and Select Hosted Catalog
     Then Validate the Contracted Items
-    Then Copy the contracted item id and search it
+    Then Copy the contracted item id and search it in the Search Products searchbox
     Then Click on Summary view button
     Then Select the item checkbox
     Then Click on Add to Favorite Folder button
     Then Select Favorite Folder
     Then Select the Favorite Folder From the Left side Panel
-    Then Filter the items with contracted item validate the contracted icon
+    Then Filter the item and Verify contracted item icon tooltip
     
+@AddToCartFromSummaryView
+Scenario: Verify the contracted icon when added to cart from summary view
+    Given Open the Web url 
+    Then Login to site with username and password
+    Then HomePage Loaded
+    Then Click All Suppliers and Select Hosted Catalog
+    Then Validate the Contracted Items
+    Then Copy the contracted item id and search it in the Search Products searchbox
+    Then Click on Summary view button
+    Then Select the item checkbox
+    Then Click on Add to Cart button
+    Then Close popup and Filter the item Validate the contracted icon in cart page
 
