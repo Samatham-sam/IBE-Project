@@ -20,7 +20,7 @@ public class ViewCatalogItemsPage : Base
     private ILocator _AllSuppliers => Page.Locator(".nav-supplier-category ul li:nth-child(1)");
     private ILocator _Onlinesupplierbtn => Page.Locator("button:has-text('Online Suppliers')");
     private ILocator _Offlinesupplierbtn => Page.Locator(".left-title button:nth-child(4)");
-    private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(3) > a");
+    private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(4) > a");
     private ILocator _Offlinecatalog => Page.Locator("a[href='/Buyer/Catalog/ProductList?catalogId=1742209193']");
     private ILocator _favoritesProductsbtn => Page.Locator("h2:has-text('Favorite Products')");
     private ILocator _CartItems => Page.Locator(".cartItems");

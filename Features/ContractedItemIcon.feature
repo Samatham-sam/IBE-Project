@@ -22,7 +22,7 @@ Scenario: Verify the contracted icon in summary view
     Then Click on Summary view button
     Then Verify contracted icon and validate tooltip on Summary View Page
 
-@ContractedIconFavoriteFolder
+@AddToFavoriteFolderSummaryView
 Scenario: Verify the contracted icon in favorite folder
     Given Open the Web url 
     Then Login to site with username and password
@@ -49,4 +49,18 @@ Scenario: Verify the contracted icon when added to cart from summary view
     Then Select the item checkbox
     Then Click on Add to Cart button
     Then Close popup and Filter the item Validate the contracted icon in cart page
+
+@ProductDetailsContractedIcon
+Scenario: Verify the contracted icon in product details page
+    Given Open the Web url 
+    Then Login to site with username and password
+    Then HomePage Loaded
+    Then Click All Suppliers and Select Hosted Catalog
+    Then Validate the Contracted Items
+    Then Copy the contracted item id and search it in the Search Products searchbox
+    Then Click on Description Hyperlink in details view
+    Then Verify contracted icon and validate tooltip in product details page
+
+
+
 
