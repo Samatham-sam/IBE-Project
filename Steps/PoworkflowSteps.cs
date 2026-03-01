@@ -1,0 +1,106 @@
+using TechTalk.SpecFlow;
+using SpecFlowProject.Pom;
+using SpecFlowProject.Hooks;
+using System.Collections;
+using SpecFlowProject.BusinessObjects;
+using TechTalk.SpecFlow.Infrastructure;
+using System.Runtime.CompilerServices;
+
+namespace SpecFlowProject.Steps
+{
+    [Binding]
+    public class PoworkflowSteps
+    {
+        readonly Context _context;
+        readonly PoworkflowsPage _poworkflowpage;
+        private ScenarioContext _scenarioContext;
+        public PoworkflowSteps(Context context,ScenarioContext scenarioContext)
+        {
+            _context = context;
+            _poworkflowpage = new PoworkflowsPage(_context.Page!);
+            _scenarioContext = scenarioContext;
+        }
+        [Then(@"Click Create PO For Selected button")]
+        public async Task  CreatePOButton()
+        {
+            await _poworkflowpage.Createpobutton();
+        }
+        [Then(@"Validate the tooltip")]
+        public async Task Tooltipvalidate()
+        {
+            await _poworkflowpage.Tooltipvalidation();
+        }
+        [Then(@"Copy PO Number and Click Submit button")]
+        public async Task Submitbtn()
+        {
+            await _poworkflowpage.submitbtn();
+        }
+        [Then(@"Select Online PO and Filter the PO Number")]
+        public async Task Filterpo()
+        {
+            await _poworkflowpage.FilterPONum();
+        }
+        [Then(@"Accept the PO")]
+        public async Task Acceptpo()
+        {
+            await _poworkflowpage.AcceptPO();
+        }
+        [Then(@"Expand Invoice Manager And Enter View Invoice")]
+        public async Task ExpandInvoiceManagerAndEnter()
+        {
+            await _poworkflowpage.ExpandInvoicePage();
+            await _poworkflowpage.EnterViewInvoices();
+        }
+        [Then(@"Enter Mandatory Fields, Complete Invoice and Close PO")]
+        public async Task ClosePO()
+        {
+            await _poworkflowpage.ClosePOFunc((CommonContext)_scenarioContext["commonContext"]);
+        }
+        [Then(@"Accept the PO for Offline")]
+        public async Task AcceptOfflinePO()
+        {
+            await _poworkflowpage.Acceptofflinepo();
+        }
+        [Then(@"Expand Invoice Manager And Enter View Invoice in Offline")]
+        public async Task OfflineInvoice()
+        {
+            await _poworkflowpage.ExpandInvoicePage();
+            await _poworkflowpage.Offlineinvoice();
+        }
+        [Then(@"Expand Pending Approval and Filter the PO")]
+        public async Task PendingApproval()
+        {
+            await _poworkflowpage.Pendingapproval();
+        }
+        [Then(@"Decline the PO")]
+        public async Task Decline()
+        {
+            await _poworkflowpage.Declinefun();
+        }
+        [Then(@"Send PO to the Approver")]
+        public async Task Sendpotoapprover()
+        {
+            await _poworkflowpage.Approver();
+        }
+        [Then(@"Expand Online PO's and Filter the PO in Declined")]
+        public async Task DeclinedFolderinOnline()
+        {
+            await _poworkflowpage.DeclinedFolder();
+        }
+        [Then(@"Send PO to the Approver from Offline")]
+        public async Task Approveroffline()
+        {
+            await _poworkflowpage.ApproverOffline();
+        }
+        [Then(@"Expand Offline PO's and Filter the PO in Declined")]
+        public async Task DeclinedFolderinOffline()
+        {
+            await _poworkflowpage.DeclinedFolderinoffline();
+        }
+        [Then(@"Validate the tooltip for closed state")]
+        public async Task Closedtootip()
+        {
+            await _poworkflowpage.Closedstatetooltip();
+        }
+    }
+}

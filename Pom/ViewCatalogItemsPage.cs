@@ -19,8 +19,8 @@ public class ViewCatalogItemsPage : Base
     protected ILocator _marketPlaceLink => Page.Locator("h2:has-text('Marketplace')").Nth(0);
     private ILocator _AllSuppliers => Page.Locator(".nav-supplier-category ul li:nth-child(1)");
     private ILocator _Onlinesupplierbtn => Page.Locator("button:has-text('Online Suppliers')");
-    private ILocator _Offlinesupplierbtn => Page.Locator(".left-title button:nth-child(4)");
-    private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(4) > a");
+    private ILocator _Offlinesupplierbtn => Page.Locator(".left-title button:nth-child(3)");
+    private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(1) > a");
     private ILocator _Offlinecatalog => Page.Locator("a[href='/Buyer/Catalog/ProductList?catalogId=1742209193']");
     private ILocator _favoritesProductsbtn => Page.Locator("h2:has-text('Favorite Products')");
     private ILocator _CartItems => Page.Locator(".cartItems");
@@ -254,7 +254,7 @@ public class ViewCatalogItemsPage : Base
         int rowCount = await rows.CountAsync();
         if (rowCount == 0) return new List<string>();
         var picked = PickRandomIndices(rowCount, maxPick: 5);
-        int itemNumberColumnIndex = 4;
+        int itemNumberColumnIndex = 5;
         var selectedItemNumbers = new List<string>();
         foreach (var idx in picked)
         {
