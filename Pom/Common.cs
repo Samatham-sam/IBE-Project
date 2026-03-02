@@ -60,12 +60,23 @@ namespace SpecFlowProject.Pom
                 await Assertions.Expect(loginError).ToBeHiddenAsync();
             }
         }
-
         //Enter the credentials and login in to the Application
 		public async Task Login()
         {
             if(await IsVisibleAsync(username)){
              await LoginUser(TestContext.Parameters["UserName"]!,TestContext.Parameters["Password"]!,true);
+            }
+        }
+        public async Task SupplierCredentials()
+        {
+            if(await IsVisibleAsync(username)){
+             await LoginUser(TestContext.Parameters["SupplierUserName"]!,TestContext.Parameters["SupplierPassword"]!,true);
+            }
+        }
+        public async Task VpCredentials()
+        {
+            if(await IsVisibleAsync(username)){
+             await LoginUser(TestContext.Parameters["VPUserName"]!,TestContext.Parameters["VPPassword"]!,true);
             }
         }
         // Close the Welcome popup in the home page

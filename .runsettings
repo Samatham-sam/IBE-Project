@@ -14,10 +14,14 @@
 		<!-- User Credentials -->
 		<Parameter name="UserName" value="DEMOIND/AD1" />
 		<Parameter name="Password" value="awssqa1234" />
+		<Parameter name="SupplierUserName" value="AVDEMOCATALOGS/ADMIN" />
+		<Parameter name="SupplierPassword" value="awssqa123" />
+		<Parameter name="VPUserName" value="DEMOEAST/BW" />
+		<Parameter name="VPPassword" value="awssqa1234" />
 
 		<!-- Browser Configuration -->
 		<Parameter name="Browser" value="Chromium" />
-		<Parameter name="Headless" value="false" />
+		<Parameter name="Headless" value="true" />
 		<Parameter name="StartTracing" value="false" />
 		<Parameter name="StoreScreenshots" value="true" />
 

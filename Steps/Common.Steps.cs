@@ -33,6 +33,16 @@ namespace SpecFlowProject.Steps
         {
             await common.Login();
         }
+        [Then(@"Login to site with supplier credentials")]
+        public async Task SupplierLogin()
+        {
+            await common.SupplierCredentials();
+        }
+        [Then(@"Login to site with Vice President credentials")]
+        public async Task VPCredentials()
+        {
+            await common.VpCredentials();
+        }
         [Then(@"HomePage Loaded")]
         public async Task NotNowpopup()
         {
