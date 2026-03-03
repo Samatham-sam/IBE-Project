@@ -27,7 +27,7 @@ public class ContractedItemIconPage : Base
     private ILocator ItemName => Page.Locator("td:nth-child(1) > div > div.data > div.productTitle > h3 > a");
     private ILocator ItemDescription => Page.Locator("ui-widget-content jqgrow ui-row-ltr ui-state-highlight");
     private ILocator ClosebtnProductDetailsPopup => Page.Locator("#btnProductDetailClose");
- 
+
     private async Task SearchAsync(ILocator locator, string value)
     {
         await locator.FillAsync(value);
@@ -197,7 +197,7 @@ public class ContractedItemIconPage : Base
  
         Assert.That(tooltipText, Is.EqualTo("Contracted Item"),
         $"Expected tooltip 'Contracted Item' but found '{tooltipText}'");
- 
+
         await ClosebtnProductDetailsPopup.ClickAsync();
     }
 }
