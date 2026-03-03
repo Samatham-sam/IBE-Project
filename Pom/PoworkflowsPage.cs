@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Playwright;
+using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
 using SpecFlowProject.BusinessObjects;
 
@@ -18,7 +19,7 @@ public class PoworkflowsPage : Base
     }
     private ILocator Createpoforselected => Page.Locator("button:has-text('Create PO for Selected')");
     private ILocator OkbtninConfirmationpopup => Page.Locator("#btnConfirm");
-    private ILocator TooltipValidation => Page.Locator(".attributes div span:nth-child(1)");
+    private ILocator ContractedIcon => Page.Locator(".attributes div span:nth-child(1)");
     private ILocator Submitbtn => Page.Locator("#poHeaderIcons div:nth-child(4) div");
     private ILocator PONumber => Page.Locator("#poNumberContainer input");
     private ILocator Continuebtn => Page.Locator(".ui-dialog.ui-widget.ui-widget-content.ui-corner-all.ui-draggable.ui-resizable.ui-dialog-buttons div:nth-child(11) div button:nth-child(1)");
@@ -40,6 +41,7 @@ public class PoworkflowsPage : Base
     private ILocator Pohyperlinkbtn => Page.Locator("#poList tbody tr:nth-child(2) td:nth-child(11)");
     private ILocator Declinebtn => Page.Locator("#actionButtonContainer div:nth-child(2)");
     private ILocator Declinedfolder => Page.Locator("#onlinePONavItems > li.iconifiedPOStatusDeclined");
+    private ILocator DeclinedFolderinOffline => Page.Locator("#offlinePONavItems > li.iconifiedPOStatusDeclined");
     private ILocator Checkboxforapproval => Page.Locator("#chkRequireApproval");
     private ILocator AvendraDemoEastRegion => Page.Locator("#dialog-validation-results #gview_treegridCompanies tr.ui-widget-content:nth-child(3)");
     private ILocator VP => Page.Locator("#dialog-validation-results #gview_treegridUsers tr.ui-widget-content:nth-child(2) td:nth-child(2)");
@@ -70,6 +72,10 @@ public class PoworkflowsPage : Base
     private ILocator closePoBtn => ActiveV4Frame.Locator("button:has-text('Close PO')");
     private ILocator confirmAndCloseBtn => ActiveV4Frame.Locator("button:has-text('Confirm and Close')");
     private ILocator OKBtn => ActiveV4Frame.Locator("div.k-dialog-buttongroup.k-actions.k-actions-stretched > div > button");
+    private ILocator Rejectedpobtn => Page.Locator("#onlinePONavItems > li.iconifiedPOStatusRejected");
+    private ILocator OnlinePurchaseOrderbtn => Page.Locator(".infobox.infobox-green.infobox-dark");
+    private ILocator OfflinePurchaseOrderbtn => Page.Locator(".infobox.infobox-blue.infobox-dark");
+    private ILocator ContractedIconinMobileforOnline => Page.Locator(".attributes span:nth-child(1)");
     private async Task<IPage> BringSecondPageToFront()
     {
         var target = Page.Context.Pages.Last();
@@ -83,7 +89,7 @@ public class PoworkflowsPage : Base
         var newTab = await Page.Context.RunAndWaitForPageAsync(async () =>
         {
             await clickAction();
-        });    
+        });
         await newTab.BringToFrontAsync();
         await newTab.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
         _activePage = newTab;
@@ -96,7 +102,10 @@ public class PoworkflowsPage : Base
     }
     public async Task Tooltipvalidation()
     {
-        var caption = await TooltipValidation.GetAttributeAsync("caption");
+        await ContractedIcon.HoverAsync();
+        var caption = await ContractedIcon.GetAttributeAsync("caption")
+                  ?? await ContractedIcon.GetAttributeAsync("title")
+                  ?? await ContractedIcon.GetAttributeAsync("aria-label");
         Assert.That(caption, Is.EqualTo("Contracted Item"));
     }
     public async Task submitbtn()
@@ -256,7 +265,64 @@ public class PoworkflowsPage : Base
     }
     public async Task Closedstatetooltip()
     {
-        var caption = await TooltipValidationinclosed.GetAttributeAsync("caption");
-        Assert.That(caption, Is.EqualTo("Contracted Item"));        
+        await TooltipValidationinclosed.HoverAsync();
+        var caption = await TooltipValidationinclosed.GetAttributeAsync("caption")
+                      ?? await TooltipValidationinclosed.GetAttributeAsync("title")
+                      ?? await TooltipValidationinclosed.GetAttributeAsync("aria-label");
+        Assert.That(caption, Is.EqualTo("Contracted Item"));
+    }
+    public async Task DeclinedStatusinOffline()
+    {
+        if (await IsVisibleAsync(_notNowButton, 1000, 5))
+            await _notNowButton.ClickAsync();
+
+        await _OfflineFolder.ClickAsync();
+        await DeclinedFolderinOffline.ClickAsync();
+        await Filterpo.FillAsync(SavedPONumber1);
+        await Filterpo.PressAsync("Enter");
+        await POnumberhyperlink.ClickAsync();
+    }
+    public async Task RejectedPO()
+    {
+        await POnumberhyperlink.ClickAsync();
+        await Declinebtn.ClickAsync();
+        await OkbtninConfirmationpopup.ClickAsync();
+    }
+    public async Task RejectedPOFilter()
+    {
+        await Rejectedpobtn.ClickAsync();
+        await Filterpo.FillAsync(SavedPONumber);
+        await Filterpo.PressAsync("Enter");
+        await POnumberhyperlink.ClickAsync();
+    }
+    public async Task FilterMobile()
+    {
+        await OnlinePurchaseOrderbtn.ClickAsync();
+        var table = Page.Locator("#tblActionRequiredWeb");
+        await table.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        var lastRow = table.Locator("tbody tr").Last;
+        var poLink = lastRow.GetByRole(AriaRole.Link).First;
+        await poLink.ScrollIntoViewIfNeededAsync();
+        await poLink.ClickAsync();
+    }
+    public async Task ContractedIconinMobile()
+    {
+        await ContractedIconinMobileforOnline.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        await ContractedIconinMobileforOnline.ScrollIntoViewIfNeededAsync();
+        await ContractedIconinMobileforOnline.ClickAsync();
+        var toast = Page.Locator("#toast-container.toast-top-full-width .toast-message");
+        await toast.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        var toastText = (await toast.InnerTextAsync()).Trim();
+        Assert.That(toastText, Does.Contain("Contracted Item"));
+    }
+    public async Task FilterMobileOffline()
+    {
+        await OfflinePurchaseOrderbtn.ClickAsync();
+        var table = Page.Locator("#tblActionRequiredWeb");
+        await table.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+        var lastRow = table.Locator("tbody tr").Last;
+        var poLink = lastRow.GetByRole(AriaRole.Link).First;
+        await poLink.ScrollIntoViewIfNeededAsync();
+        await poLink.ClickAsync();
     }
 }

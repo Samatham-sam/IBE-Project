@@ -102,5 +102,35 @@ namespace SpecFlowProject.Steps
         {
             await _poworkflowpage.Closedstatetooltip();
         }
+        [Then(@"Navigate to Offline PO's and Filter the PO in Declined")]
+        public async Task Declinedstatusinoffline()
+        {
+            await _poworkflowpage.DeclinedStatusinOffline();
+        }
+        [Then(@"Reject the PO")]
+        public async Task Rejectpo()
+        {
+            await _poworkflowpage.RejectedPO();
+        }
+        [Then(@"Navigate to the Rejcted and Filter the PO Number")]
+        public async Task Rejectpofilter()
+        {
+            await _poworkflowpage.RejectedPOFilter();
+        }
+        [Then(@"Click on Online Suppliers button and Click the PO Number")]
+        public async Task FilterMobileinOnline()
+        {
+            await _poworkflowpage.FilterMobile();
+        }
+        [Then(@"Validate the PO Number and Validate the Contracted Icon in Mobile")]
+        public async Task ValidateContractedIconinmobile()
+        {
+            await _poworkflowpage.ContractedIconinMobile();
+        }
+        [Then(@"Click on Offline Suppliers button and Click the PO Number")]
+        public async Task FilterMobileinOffline()
+        {
+            await _poworkflowpage.FilterMobileOffline();
+        }
     }
 }

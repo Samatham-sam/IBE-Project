@@ -51,6 +51,13 @@ namespace SpecFlowProject.Pom
             await Page.GotoAsync(TestContext.Parameters["EnvUrl"]!,pg);          
             await Assertions.Expect(Page).ToHaveURLAsync(Page.Url);
         }
+        public async Task OpenMobileApplicationUrl()
+        {
+            PageGotoOptions pg =  new PageGotoOptions();
+            pg.Timeout = 0;
+            await Page.GotoAsync(TestContext.Parameters["MobileEnvUrl"]!,pg);          
+            await Assertions.Expect(Page).ToHaveURLAsync(Page.Url);
+        }
         private async Task LoginUser(string username1,string password1,bool state = false){
             await username.FillAsync(username1);
             await password.FillAsync(password1);

@@ -11,6 +11,7 @@ Scenario Outline: Verify the Contracted Icon is showing or not in PO Workflows f
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
     Then Click Create PO For Selected button
+    Then Validate the tooltip
     Then Copy PO Number and Click Submit button
     Then Validate the tooltip
     Then logoff
@@ -82,3 +83,67 @@ Scenario Outline: Verify Contracted Icon when po is in Pending Approval and Decl
     Then Validate the tooltip
     Then Decline the PO
     Then logoff
+    Then Login to site with username and password
+    Then Navigate to Offline PO's and Filter the PO in Declined
+    Then Validate the tooltip
+    Then logoff
+
+@RejectPO
+Scenario Outline: Verify the PO which is in Rejected
+    Given Open the Web url 
+	Then Login to site with username and password
+	Then HomePage Loaded
+    Then Click All Suppliers and Select Hosted Catalog
+    Then Validate the Contracted Items
+    Then Select One or more Checkbox
+    Then Click Add to Cart button
+    Then Validate the items in the Shopping Cart page
+    Then Click Create PO For Selected button
+    Then Validate the tooltip
+    Then Copy PO Number and Click Submit button
+    Then Validate the tooltip
+    Then logoff
+    Then Login to site with supplier credentials
+    Then Select Online PO and Filter the PO Number
+    Then Reject the PO
+    Then Navigate to the Rejcted and Filter the PO Number
+    Then Validate the tooltip
+    Then logoff
+
+@MobileContractedIconinOnline
+Scenario Outline: Verify the PO which in Mobile Application in Online
+    Given Open the Web url 
+	Then Login to site with username and password
+	Then HomePage Loaded
+    Then Click All Suppliers and Select Hosted Catalog
+    Then Validate the Contracted Items
+    Then Select One or more Checkbox
+    Then Click Add to Cart button
+    Then Validate the items in the Shopping Cart page
+    Then Click Create PO For Selected button
+    Then Send PO to the Approver
+    Then Validate the tooltip
+    Then logoff
+    Then Open the Mobile Web url
+    Then Login to site with Vice President credentials
+    Then Click on Online Suppliers button and Click the PO Number
+    Then Validate the PO Number and Validate the Contracted Icon in Mobile 
+
+@MobileContractedIconinOffline
+Scenario Outline: Verify the PO which in Mobile Application in Offline
+    Given Open the Web url 
+	Then Login to site with username and password
+	Then HomePage Loaded
+    Then Select Offline Suppliers
+    Then Validate the Contracted Items
+    Then Select One or more Checkbox
+    Then Click Add to Cart button
+    Then Validate the items in the Shopping Cart page
+    Then Click Create PO For Selected button
+    Then Send PO to the Approver from Offline
+    Then Validate the tooltip
+    Then logoff
+    Then Open the Mobile Web url
+    Then Login to site with Vice President credentials
+    Then Click on Offline Suppliers button and Click the PO Number
+    Then Validate the PO Number and Validate the Contracted Icon in Mobile

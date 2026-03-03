@@ -28,6 +28,12 @@ namespace SpecFlowProject.Steps
             await common.OpenApplicationUrl();
             _scenarioContext["commonContext"] = new CommonContext();
         }
+        [Then(@"Open the Mobile Web url")]
+        public async Task MobileApplication()
+        {
+            await common.OpenMobileApplicationUrl();
+            _scenarioContext["commonContext"] = new CommonContext();
+        }
         [Then(@"Login to site with username and password")]
         public async Task LoginIntoApplication()
         {

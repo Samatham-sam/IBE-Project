@@ -11,6 +11,7 @@ using static Microsoft.Playwright.Assertions;
 using NUnit.Framework;
 
 namespace SpecFlowProject.Pom;
+
 public class ViewCatalogItemsPage : Base
 {
     private const int DefaultTimeoutMs = 30_000;
@@ -139,7 +140,7 @@ public class ViewCatalogItemsPage : Base
                 if (!anyVisible) return;
             }
             catch
-            {            
+            {
             }
             await Task.Delay(PollMs);
         }
@@ -174,7 +175,7 @@ public class ViewCatalogItemsPage : Base
             if (await itemCells.CountAsync() > 0)
                 return ((await itemCells.First.InnerTextAsync()) ?? "").Trim();
         }
-        catch {}
+        catch { }
         return Guid.NewGuid().ToString("N");
     }
     private async Task WaitForGridChangeAsync(string before, int timeoutMs = DefaultTimeoutMs)
@@ -643,44 +644,44 @@ public class ViewCatalogItemsPage : Base
         });
     }
 
-public async Task ValidateOnlyContractedItems()
-{
-    await AllDropdown.ClickAsync();
-    await ContractedItem.ClickAsync();
-
-    await WaitUntilLoaderHidden();
-    await WaitForGridToLoadAsync();
-
-    if (await noItemsMsg.IsVisibleAsync())
+    public async Task ValidateOnlyContractedItems()
     {
-        string message = (await noItemsMsg.InnerTextAsync())?.Trim();
+        await AllDropdown.ClickAsync();
+        await ContractedItem.ClickAsync();
 
-        Assert.Fail(
-            $"No contracted items found. Application displayed: '{message}'");
-    }
+        await WaitUntilLoaderHidden();
+        await WaitForGridToLoadAsync();
 
-    int rowCount = await GridRows.CountAsync();
-
-    Assert.That(rowCount, Is.GreaterThan(0),
-        "Grid has no rows and no 'No items to display' message appeared.");
-
-    for (int i = 0; i < rowCount; i++)
-    {
-        var iconInRow = GridRows.Nth(i)
-            .Locator("div[data-tooltip-content='Contracted Item']");
-
-        await iconInRow.WaitForAsync(new()
+        if (await noItemsMsg.IsVisibleAsync())
         {
-            State = WaitForSelectorState.Visible,
-            Timeout = 5000
-        });
+            string message = (await noItemsMsg.InnerTextAsync())?.Trim();
 
-        await iconInRow.HoverAsync();
+            Assert.Fail(
+                $"No contracted items found. Application displayed: '{message}'");
+        }
 
-        await Expect(iconInRow)
-            .ToHaveAttributeAsync("data-tooltip-content", "Contracted Item");
+        int rowCount = await GridRows.CountAsync();
+
+        Assert.That(rowCount, Is.GreaterThan(0),
+            "Grid has no rows and no 'No items to display' message appeared.");
+
+        for (int i = 0; i < rowCount; i++)
+        {
+            var iconInRow = GridRows.Nth(i)
+                .Locator("div[data-tooltip-content='Contracted Item']");
+
+            await iconInRow.WaitForAsync(new()
+            {
+                State = WaitForSelectorState.Visible,
+                Timeout = 5000
+            });
+
+            await iconInRow.HoverAsync();
+
+            await Expect(iconInRow)
+                .ToHaveAttributeAsync("data-tooltip-content", "Contracted Item");
+        }
     }
-}
     public async Task ValidateColumnFilterAsync(int colIndex, string columnName)
     {
         await WaitUntilLoaderHidden();
@@ -885,95 +886,95 @@ public async Task ValidateOnlyContractedItems()
                         Page.Locator(".k-filter-menu-container button:has-text('Apply')").First
                     );
                 }
-            await Task.Delay(200);
-        }
-        Assert.Fail("Attribute filter menu did not open.");
-        return default;
-    }
-    async Task SelectCheckboxByTextAsync(ILocator menuScope, string text)
-    {
-        var label = menuScope.Locator($"label:has-text('{text}')").First;
-        if (await label.CountAsync() > 0)
-        {
-            await label.ClickAsync(new() { Force = true });
-            return;
-        }
-        var textNode = menuScope.Locator($":text-is('{text}')").First;
-        if (await textNode.CountAsync() > 0)
-        {
-            await textNode.ClickAsync(new() { Force = true });
-            return;
-        }
-        Assert.Fail($"Could not find filter option text in dropdown: '{text}'");
-    }
-    async Task ClearAllCheckedAttributeOptionsAsync(ILocator menuScope)
-    {
-        for (int guard = 0; guard < 50; guard++)
-        {
-            var checkedBoxes = menuScope.Locator("input[type='checkbox']:checked");
-            if (await checkedBoxes.CountAsync() == 0)
-                return;
-            var cb = checkedBoxes.First;
-            try
-            {
-                await cb.UncheckAsync(new() { Force = true });
+                await Task.Delay(200);
             }
-            catch
+            Assert.Fail("Attribute filter menu did not open.");
+            return default;
+        }
+        async Task SelectCheckboxByTextAsync(ILocator menuScope, string text)
+        {
+            var label = menuScope.Locator($"label:has-text('{text}')").First;
+            if (await label.CountAsync() > 0)
             {
-                var label = cb.Locator("xpath=ancestor::label[1]");
-                if (await label.CountAsync() > 0)
-                    await label.ClickAsync(new() { Force = true });
-                else
-                    break;
+                await label.ClickAsync(new() { Force = true });
+                return;
+            }
+            var textNode = menuScope.Locator($":text-is('{text}')").First;
+            if (await textNode.CountAsync() > 0)
+            {
+                await textNode.ClickAsync(new() { Force = true });
+                return;
+            }
+            Assert.Fail($"Could not find filter option text in dropdown: '{text}'");
+        }
+        async Task ClearAllCheckedAttributeOptionsAsync(ILocator menuScope)
+        {
+            for (int guard = 0; guard < 50; guard++)
+            {
+                var checkedBoxes = menuScope.Locator("input[type='checkbox']:checked");
+                if (await checkedBoxes.CountAsync() == 0)
+                    return;
+                var cb = checkedBoxes.First;
+                try
+                {
+                    await cb.UncheckAsync(new() { Force = true });
+                }
+                catch
+                {
+                    var label = cb.Locator("xpath=ancestor::label[1]");
+                    if (await label.CountAsync() > 0)
+                        await label.ClickAsync(new() { Force = true });
+                    else
+                        break;
+                }
             }
         }
-    }
-    async Task WaitForGridStableAsync(int timeoutMs = 25_000)
-    {
-        var start = DateTime.UtcNow;
-        while ((DateTime.UtcNow - start).TotalMilliseconds < timeoutMs)
+        async Task WaitForGridStableAsync(int timeoutMs = 25_000)
         {
-            if (await noItemsMsg.IsVisibleAsync())
-                return;
-            if (await GridRows.CountAsync() > 0)
-                return;
-            try { await WaitUntilLoaderHidden(5_000); } catch { }
-            await Task.Delay(250);
+            var start = DateTime.UtcNow;
+            while ((DateTime.UtcNow - start).TotalMilliseconds < timeoutMs)
+            {
+                if (await noItemsMsg.IsVisibleAsync())
+                    return;
+                if (await GridRows.CountAsync() > 0)
+                    return;
+                try { await WaitUntilLoaderHidden(5_000); } catch { }
+                await Task.Delay(250);
+            }
+            Assert.Fail("Grid did not stabilize after applying filter.");
         }
-        Assert.Fail("Grid did not stabilize after applying filter.");
-    }
-    async Task ApplyAttributeFilterAsync(bool useOr, List<string> tooltips)
-    {
-        var (menuScope, andOp, orOp, applyBtn) = await OpenFilterAndGetScopeAsync();
-        if (useOr)
+        async Task ApplyAttributeFilterAsync(bool useOr, List<string> tooltips)
         {
-            if (!await orOp.IsCheckedAsync())
-                await orOp.CheckAsync(new() { Force = true });
+            var (menuScope, andOp, orOp, applyBtn) = await OpenFilterAndGetScopeAsync();
+            if (useOr)
+            {
+                if (!await orOp.IsCheckedAsync())
+                    await orOp.CheckAsync(new() { Force = true });
+            }
+            else
+            {
+                if (!await andOp.IsCheckedAsync())
+                    await andOp.CheckAsync(new() { Force = true });
+            }
+            await ClearAllCheckedAttributeOptionsAsync(menuScope);
+            foreach (var t in tooltips)
+                await SelectCheckboxByTextAsync(menuScope, t);
+            await applyBtn.ClickAsync();
+            await WaitForGridStableAsync(25_000);
         }
-        else
+        async Task<bool> RowSatisfiesAnyAsync(int rowIndex, List<string> tooltips)
         {
-            if (!await andOp.IsCheckedAsync())
-                await andOp.CheckAsync(new() { Force = true });
+            var cellTips = await GetTooltipsFromAttrCellAsync(GridRows.Nth(rowIndex).Locator("td:nth-child(3)"));
+            return tooltips.Any(t => cellTips.Contains(t));
         }
-        await ClearAllCheckedAttributeOptionsAsync(menuScope);
-        foreach (var t in tooltips)
-            await SelectCheckboxByTextAsync(menuScope, t);
-        await applyBtn.ClickAsync();
-        await WaitForGridStableAsync(25_000);
-    }
-    async Task<bool> RowSatisfiesAnyAsync(int rowIndex, List<string> tooltips)
-    {
-        var cellTips = await GetTooltipsFromAttrCellAsync(GridRows.Nth(rowIndex).Locator("td:nth-child(3)"));
-        return tooltips.Any(t => cellTips.Contains(t));
-    }
-    async Task<bool> RowSatisfiesAllAsync(int rowIndex, List<string> tooltips)
-    {
-        var cellTips = await GetTooltipsFromAttrCellAsync(GridRows.Nth(rowIndex).Locator("td:nth-child(3)"));
-        return tooltips.All(t => cellTips.Contains(t));
-    }
-    await WaitForGridToLoadAsync(25_000);
-    if (await noItemsMsg.IsVisibleAsync())
-        Assert.Fail("Grid shows 'No items to display' before validation.");
+        async Task<bool> RowSatisfiesAllAsync(int rowIndex, List<string> tooltips)
+        {
+            var cellTips = await GetTooltipsFromAttrCellAsync(GridRows.Nth(rowIndex).Locator("td:nth-child(3)"));
+            return tooltips.All(t => cellTips.Contains(t));
+        }
+        await WaitForGridToLoadAsync(25_000);
+        if (await noItemsMsg.IsVisibleAsync())
+            Assert.Fail("Grid shows 'No items to display' before validation.");
         int rowCount = await GridRows.CountAsync();
         Assert.That(rowCount, Is.GreaterThan(0), "Grid has no rows.");
         var allFound = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -991,62 +992,62 @@ public async Task ValidateOnlyContractedItems()
                 if (allFound.Count >= 2)
                     break;
             }
-        if (allFound.Count >= 1)
-            break;
-        await Task.Delay(100);
-    }
-    var selectedTooltips = allFound.Take(2).ToList();
-    if (selectedTooltips.Count == 0)
-        Assert.Fail("No attribute icons/tooltips were found in the grid. Nothing to validate.");
-    TestContext.Progress.WriteLine("Captured attribute tooltips: " + string.Join(" | ", selectedTooltips));
-    bool baselineHasBoth = false;
-    if (selectedTooltips.Count >= 2)
-    {
-        rowCount = await GridRows.CountAsync();
-        for (int i = 0; i < Math.Min(rowCount, 50); i++)
-        {
-            if (await RowSatisfiesAllAsync(i, selectedTooltips))
-            {
-                baselineHasBoth = true;
+            if (allFound.Count >= 1)
                 break;
+            await Task.Delay(100);
+        }
+        var selectedTooltips = allFound.Take(2).ToList();
+        if (selectedTooltips.Count == 0)
+            Assert.Fail("No attribute icons/tooltips were found in the grid. Nothing to validate.");
+        TestContext.Progress.WriteLine("Captured attribute tooltips: " + string.Join(" | ", selectedTooltips));
+        bool baselineHasBoth = false;
+        if (selectedTooltips.Count >= 2)
+        {
+            rowCount = await GridRows.CountAsync();
+            for (int i = 0; i < Math.Min(rowCount, 50); i++)
+            {
+                if (await RowSatisfiesAllAsync(i, selectedTooltips))
+                {
+                    baselineHasBoth = true;
+                    break;
+                }
             }
         }
-    }
-    await ApplyAttributeFilterAsync(useOr: true, selectedTooltips);
-    if (await noItemsMsg.IsVisibleAsync())
-        Assert.Fail($"No items to display after applying OR for: {string.Join(", ", selectedTooltips)}");
-    int orRows = await GridRows.CountAsync();
-    Assert.That(orRows, Is.GreaterThan(0), "Grid has no rows after OR.");
-    for (int i = 0; i < Math.Min(orRows, 50); i++)
-    {
-        bool any = await RowSatisfiesAnyAsync(i, selectedTooltips);
-        Assert.That(any, Is.True,
-            $"Row {i + 1} does not satisfy OR. Expected at least one of: {string.Join(", ", selectedTooltips)}");
-    }
-    if (selectedTooltips.Count < 2)
-    {
-        TestContext.Progress.WriteLine(
-            $"Only one attribute type available ({selectedTooltips[0]}). AND is same as OR, skipping AND validation.");
-        return;
-    }
-    await ApplyAttributeFilterAsync(useOr: false, selectedTooltips);
-    if (await noItemsMsg.IsVisibleAsync())
-    {
-        if (baselineHasBoth)
-            Assert.Fail(
-                $"AND returned no rows, but baseline grid had at least one row containing BOTH: {string.Join(", ", selectedTooltips)}");
-        TestContext.Progress.WriteLine(
-            $"AND returned no rows and baseline had no row with BOTH attributes. Valid for: {string.Join(", ", selectedTooltips)}");
-        return;
-    }
-    int andRows = await GridRows.CountAsync();
-    Assert.That(andRows, Is.GreaterThan(0), "Grid has no rows after AND.");
-    for (int i = 0; i < Math.Min(andRows, 50); i++)
-    {
-        bool hasAll = await RowSatisfiesAllAsync(i, selectedTooltips);
-        Assert.That(hasAll, Is.True,
-            $"Row {i + 1} does not satisfy AND. Expected ALL of: {string.Join(", ", selectedTooltips)}");
-    }
+        await ApplyAttributeFilterAsync(useOr: true, selectedTooltips);
+        if (await noItemsMsg.IsVisibleAsync())
+            Assert.Fail($"No items to display after applying OR for: {string.Join(", ", selectedTooltips)}");
+        int orRows = await GridRows.CountAsync();
+        Assert.That(orRows, Is.GreaterThan(0), "Grid has no rows after OR.");
+        for (int i = 0; i < Math.Min(orRows, 50); i++)
+        {
+            bool any = await RowSatisfiesAnyAsync(i, selectedTooltips);
+            Assert.That(any, Is.True,
+                $"Row {i + 1} does not satisfy OR. Expected at least one of: {string.Join(", ", selectedTooltips)}");
+        }
+        if (selectedTooltips.Count < 2)
+        {
+            TestContext.Progress.WriteLine(
+                $"Only one attribute type available ({selectedTooltips[0]}). AND is same as OR, skipping AND validation.");
+            return;
+        }
+        await ApplyAttributeFilterAsync(useOr: false, selectedTooltips);
+        if (await noItemsMsg.IsVisibleAsync())
+        {
+            if (baselineHasBoth)
+                Assert.Fail(
+                    $"AND returned no rows, but baseline grid had at least one row containing BOTH: {string.Join(", ", selectedTooltips)}");
+            TestContext.Progress.WriteLine(
+                $"AND returned no rows and baseline had no row with BOTH attributes. Valid for: {string.Join(", ", selectedTooltips)}");
+            return;
+        }
+        int andRows = await GridRows.CountAsync();
+        Assert.That(andRows, Is.GreaterThan(0), "Grid has no rows after AND.");
+        for (int i = 0; i < Math.Min(andRows, 50); i++)
+        {
+            bool hasAll = await RowSatisfiesAllAsync(i, selectedTooltips);
+            Assert.That(hasAll, Is.True,
+                $"Row {i + 1} does not satisfy AND. Expected ALL of: {string.Join(", ", selectedTooltips)}");
+        }
     }
     public enum SortField { ItemNumber, Description, Price }
     public enum SortDir { Asc, Desc }

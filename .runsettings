@@ -10,6 +10,7 @@
 	<TestRunParameters>
 		<!-- Environment Configuration -->
 		<Parameter name="EnvUrl" value="https://stage.ibuyefficient.com/" />
+		<Parameter name="MobileEnvUrl" value="https://stagem.ibuyefficient.com/" />
 
 		<!-- User Credentials -->
 		<Parameter name="UserName" value="DEMOIND/AD1" />
