@@ -73,9 +73,7 @@ namespace SpecFlowProject.Hooks
                 if(_context != null && _context.Page != null && await _context.Page.Locator("a[href='/Account/LogOff']").CountAsync()>0){
                     await _context.Page.Locator("a[href='/Account/LogOff']").ClickAsync();
                 }
-                // if(TestContext.Parameters["EnableAzure"]=="true"){
-                //     await azure.SendScenarioStepsToAzure(scenarioAllSteps, scenarioContext);
-                // }
+
                 if(_context != null && _context.Page != null){
                     await _context.Page.CloseAsync();
                 }
@@ -103,6 +101,7 @@ namespace SpecFlowProject.Hooks
                         Console.WriteLine("glcodes.txt deleted successfully.");
                     }
                 }
+
 
             }
             catch (Exception ex)
