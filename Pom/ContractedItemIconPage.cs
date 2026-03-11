@@ -39,14 +39,12 @@ public class ContractedItemIconPage : Base
     private async Task ValidateTooltipAsync(ILocator icon)
     {
         await Expect(icon).ToBeVisibleAsync();
-
         await icon.HoverAsync();
 
         var tooltip = Page.Locator(".qtip-content:visible");
         await Expect(tooltip).ToBeVisibleAsync();
 
         var actualText = (await tooltip.InnerTextAsync())?.Trim();
-
         Assert.That(actualText, Is.EqualTo(ContractedTooltipText),
             $"Expected tooltip text '{ContractedTooltipText}' but found '{actualText}'");
     }
@@ -60,14 +58,12 @@ public class ContractedItemIconPage : Base
             throw new Exception("No contracted items found in grid.");
 
         var selectedRow = GridRows.Nth(_random.Next(rowCount));
-
         var itemId = (await selectedRow.Locator("td").Nth(4).InnerTextAsync())?.Trim();
 
         if (string.IsNullOrWhiteSpace(itemId))
             throw new Exception("Contracted Item ID not found.");
 
         await SearchAsync(SearchBox, itemId);
-
         return itemId;
     }
 
@@ -195,18 +191,13 @@ public class ContractedItemIconPage : Base
     public async Task ValidateProductDetailsContractedIconAsync()
     {
         var contractedIcon = Page.Locator("span.iconifiedSpecialPrice[caption='Contracted Item']");
-
-        await contractedIcon.WaitForAsync(new LocatorWaitForOptions
-       {
-            State = WaitForSelectorState.Visible
-    });
+        await Expect(contractedIcon).ToBeVisibleAsync();
 
         await contractedIcon.HoverAsync();
-
         string? tooltipText = await contractedIcon.GetAttributeAsync("caption");
 
         Assert.That(tooltipText, Is.EqualTo("Contracted Item"),
-        $"Expected tooltip 'Contracted Item' but found '{tooltipText}'");
+            $"Expected tooltip 'Contracted Item' but found '{tooltipText}'");
 
         await ClosebtnProductDetailsPopup.ClickAsync();
     }

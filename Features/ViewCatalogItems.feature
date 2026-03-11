@@ -33,7 +33,7 @@ Scenario Outline: Verify Add to Favorite Functionality
     Then Click All Suppliers and Select Hosted Catalog
 	Then Select One or more Checkbox
 	Then Click Add to Favorites button
-	Then Validate the items in the in the Favorite Products
+	Then Validate the items in the Favorite Products
 
 @AddtoCartFunctionality
 Scenario Outline: Verify Add to Cart Functionality
@@ -78,7 +78,7 @@ Scenario Outline: Verify Add to Favorite Functionality in the Picture View
 	Then Click Picture View Tab
 	Then Select Checkbox 
 	Then Click Add to Favorites button
-	Then Validate the items in the in the Favorite Products
+	Then Validate the items in the Favorite Products
 
 @PictureViewAddtoCart
 Scenario Outline: Verify Add to Cart Functionality in the Picture View

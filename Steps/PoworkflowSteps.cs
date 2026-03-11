@@ -1,10 +1,8 @@
 using TechTalk.SpecFlow;
 using SpecFlowProject.Pom;
 using SpecFlowProject.Hooks;
-using System.Collections;
 using SpecFlowProject.BusinessObjects;
 using TechTalk.SpecFlow.Infrastructure;
-using System.Runtime.CompilerServices;
 
 namespace SpecFlowProject.Steps
 {

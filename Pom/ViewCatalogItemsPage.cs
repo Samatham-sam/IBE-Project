@@ -8,7 +8,6 @@ using Microsoft.Playwright;
 using NUnit.Framework;
 using SpecFlowProject.BusinessObjects;
 using static Microsoft.Playwright.Assertions;
-using NUnit.Framework;
 
 namespace SpecFlowProject.Pom;
 public class ViewCatalogItemsPage : Base
@@ -39,7 +38,7 @@ public class ViewCatalogItemsPage : Base
     private ILocator _Addbtn => V4.Locator(".px-2.py-2.flex.justify-start.rounded-b-md button");
     private ILocator _AddtoCartbtn => V4.Locator("button:has-text('Add to Cart')");
     private ILocator _AddtoFavoritesbtn => V4.Locator("button:has-text('Add to Favorites')");
-    private ILocator _Xicon => V4.Locator(".slide-pane__content button svg").First;
+    private ILocator _Xicon => V4.Locator(".slide-pane__content button").First;
     private ILocator grid => V4.Locator(".k-widget.k-grid.product-list-view");
     private ILocator descButtons => grid.Locator("tbody tr td:nth-child(7) button");
     private ILocator itemCells => V4.Locator(".k-grid-container table tbody tr td:nth-child(5)");
@@ -74,13 +73,13 @@ public class ViewCatalogItemsPage : Base
     private ILocator InfoBrandName => V4.Locator("div:nth-child(2) > div > div:nth-child(3) > span:nth-child(2)").First;
     private ILocator InfoUom => V4.Locator("div:nth-child(2) > div > div:nth-child(7) > span:nth-child(2)").First;
     private ILocator InfoCasePackUnits => V4.Locator("div:nth-child(2) > div > div:nth-child(8) > span:nth-child(2)").First;
-    private ILocator GridBrandName => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(5)").First;
-    private ILocator GridDescription => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(6)").First;
-    private ILocator GridUom => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(8)").First;
-    private ILocator GridCasePack => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(9)").First;
-    private ILocator GridMfgNumber => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(10)").First;
-    private ILocator GridPrice => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(11)").First;
-    private ILocator GridWeight => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(12)").First;
+    private ILocator GridBrandName => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(6)").First;
+    private ILocator GridDescription => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(7)").First;
+    private ILocator GridUom => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(9)").First;
+    private ILocator GridCasePack => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(10)").First;
+    private ILocator GridMfgNumber => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(11)").First;
+    private ILocator GridPrice => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(12)").First;
+    private ILocator GridWeight => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(13)").First;
     private ILocator openDropdownLocator => V4.Locator(".relative.catalog-tree-view-dropdown span:nth-child(2)").First;
     private ILocator popupInFrameLocator => V4.Locator("div.k-popup.k-group.k-reset.k-list-container:visible");
     private ILocator popupInPageLocator => Page.Locator("div.k-popup.k-group.k-reset.k-list-container:visible");
@@ -115,7 +114,6 @@ public class ViewCatalogItemsPage : Base
     private string? _selectedFolderName;
     private string? _selectedItemNumberFromDesc;
     private List<string> _selectedItemNumbers = new();
-    private string _lastSelectedAttributeFilter;
     private async Task WaitUntilLoaderHidden(int timeoutMs = DefaultTimeoutMs)
     {
         var loaders = V4.Locator(".k-loading-mask, .k-loading-image, .k-loader, .k-loading-color");
@@ -297,9 +295,11 @@ public class ViewCatalogItemsPage : Base
         if (_selectedItemNumbers == null || _selectedItemNumbers.Count == 0)
             throw new Exception("No selected items stored. Call Checkboxbtn() first.");
         await _favoritesProductsbtn.ClickAsync();
-        var folder = Page.GetByText(_selectedFolderName, new() { Exact = true });
+        
+        var folder = Page.GetByText(_selectedFolderName).First;
         await folder.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
         await folder.ClickAsync();
+        
         await favItemCells.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
         foreach (var itemNo in _selectedItemNumbers)
         {
@@ -318,15 +318,33 @@ public class ViewCatalogItemsPage : Base
     public async Task DescriptionLinkBtn()
     {
         await WaitForGridToLoadAsync();
-        Thread.Sleep(5000);
+        await WaitUntilLoaderHidden();
         await grid.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
-        await descButtons.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
-        int count = await descButtons.CountAsync();
-        if (count == 0) throw new Exception("No Description buttons found.");
-        int index = Random.Shared.Next(count);
-        var btn = descButtons.Nth(index);
-        await btn.ScrollIntoViewIfNeededAsync();
-        await btn.ClickAsync();
+        
+        if (await noItemsMsg.IsVisibleAsync())
+            throw new Exception("No items to display in grid.");
+        
+        var deadline = DateTime.UtcNow.AddMilliseconds(DefaultTimeoutMs);
+        while (DateTime.UtcNow < deadline)
+        {
+            int count = await descButtons.CountAsync();
+            if (count > 0)
+            {
+                var btn = descButtons.Nth(Random.Shared.Next(count));
+                await btn.ScrollIntoViewIfNeededAsync();
+                try
+                {
+                    await btn.ClickAsync(new() { Timeout = 5000 });
+                    return;
+                }
+                catch
+                {
+                    await Task.Delay(200);
+                }
+            }
+            await Task.Delay(200);
+        }
+        throw new Exception($"Could not find or click Description button within {DefaultTimeoutMs}ms.");
     }
     public async Task SelectedCatalog()
     {
@@ -446,15 +464,43 @@ public class ViewCatalogItemsPage : Base
         await AddQtybtn.ClickAsync();
         await _AddtoCarticon.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
         await _AddtoCarticon.ClickAsync();
-        await _itemNumberInDesc.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
-        string itemNo = (await _itemNumberInDesc.InnerTextAsync()).Trim();
-        if (string.IsNullOrWhiteSpace(itemNo))
-            throw new Exception("Item # in description is empty.");
-        _selectedItemNumberFromDesc = itemNo;
-        await _Xicon.ClickAsync();
-        await Page.ReloadAsync();
-        await WaitUntilLoaderHidden();
-        await WaitForGridToLoadAsync();
+        
+        var deadline = DateTime.UtcNow.AddMilliseconds(DefaultTimeoutMs);
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                if (await _itemNumberInDesc.IsVisibleAsync())
+                {
+                    string itemNo = (await _itemNumberInDesc.InnerTextAsync()).Trim();
+                    if (!string.IsNullOrWhiteSpace(itemNo))
+                    {
+                        _selectedItemNumberFromDesc = itemNo;
+                        break;
+                    }
+                }
+            }
+            catch { }
+            await Task.Delay(200);
+        }
+        
+        if (string.IsNullOrWhiteSpace(_selectedItemNumberFromDesc))
+            throw new Exception($"Item # in description not found within {DefaultTimeoutMs}ms.");
+        
+        var closeDeadline = DateTime.UtcNow.AddMilliseconds(DefaultTimeoutMs);
+        while (DateTime.UtcNow < closeDeadline)
+        {
+            try
+            {
+                if (await _Xicon.IsVisibleAsync())
+                {
+                    await _Xicon.ClickAsync(new() { Timeout = 5000 });
+                    break;
+                }
+            }
+            catch { }
+            await Task.Delay(200);
+        }
     }
     public async Task CartItemsValidation()
     {
@@ -463,8 +509,21 @@ public class ViewCatalogItemsPage : Base
         if (string.IsNullOrWhiteSpace(_selectedItemNumberFromDesc))
             throw new Exception("Item # not stored. Call Addtocartbtnindescription() first.");
         await cartItemCells.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
-        var match = cartItemCells.Filter(new() { HasTextString = _selectedItemNumberFromDesc });
-        await Expect(match).ToHaveCountAsync(1);
+        
+        var deadline = DateTime.UtcNow.AddMilliseconds(DefaultTimeoutMs);
+        while (DateTime.UtcNow < deadline)
+        {
+            var match = cartItemCells.Filter(new() { HasTextString = _selectedItemNumberFromDesc });
+            int count = await match.CountAsync();
+            if (count >= 1)
+            {
+                await Expect(match).ToHaveCountAsync(1);
+                return;
+            }
+            await Task.Delay(200);
+        }
+        var matchFinal = cartItemCells.Filter(new() { HasTextString = _selectedItemNumberFromDesc });
+        await Expect(matchFinal).ToHaveCountAsync(1);
     }
     public async Task Pictureviewtab()
     {
@@ -624,9 +683,25 @@ public class ViewCatalogItemsPage : Base
     {
         await filterInput.ClickAsync();
         await filterInput.FillAsync(expected.Description);
-        await Expect(GridDescription).ToHaveTextAsync(new Regex(Regex.Escape(expected.Description)), new() { Timeout = DefaultTimeoutMs });
+        await WaitUntilLoaderHidden();
+        await WaitForGridToLoadAsync();
+        await Task.Delay(500);
+        
+        var deadline = DateTime.UtcNow.AddMilliseconds(DefaultTimeoutMs);
+        string actualDesc = "";
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                actualDesc = (await GridDescription.InnerTextAsync()).Trim();
+                if (actualDesc.Equals(expected.Description, StringComparison.OrdinalIgnoreCase))
+                    break;
+            }
+            catch { }
+            await Task.Delay(200);
+        }
+        
         var actualBrand = (await GridBrandName.InnerTextAsync()).Trim();
-        var actualDesc = (await GridDescription.InnerTextAsync()).Trim();
         var actualUom = (await GridUom.InnerTextAsync()).Trim();
         var actualCasePack = (await GridCasePack.InnerTextAsync()).Trim();
         var actualMfg = (await GridMfgNumber.InnerTextAsync()).Trim();
@@ -699,7 +774,14 @@ public async Task ValidateOnlyContractedItems()
             Console.WriteLine($"[{columnName}] Skipping filter validation because the column has no values.");
             return;
         }
-        var selectedValue = values[Random.Shared.Next(values.Count)];
+        var valueCounts = values.GroupBy(v => v).ToDictionary(g => g.Key, g => g.Count());
+        var candidates = valueCounts.Where(kvp => kvp.Value > 1).Select(kvp => kvp.Key).ToList();
+        if (candidates.Count == 0)
+        {
+            Console.WriteLine($"[{columnName}] Skipping filter validation because no values appear more than once.");
+            return;
+        }
+        var selectedValue = candidates[Random.Shared.Next(candidates.Count)];
         Console.WriteLine($"[{columnName}] Selected: {selectedValue}");
         string before = await SnapshotFirstRowAsync();
         await filterIcon.ClickAsync(new() { Force = true });

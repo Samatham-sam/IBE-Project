@@ -2,20 +2,19 @@ using SpecFlowProject.Hooks;
 using SpecFlowProject.Pom;
 using TechTalk.SpecFlow;
 using SpecFlowProject.BusinessObjects;
-using System.Collections;
 using NUnit.Framework;
 
 
 namespace SpecFlowProject.Steps
 {
     [Binding]
-    public class CommomSteps
+    public class CommonSteps
     {
         private ScenarioContext _scenarioContext;
         readonly Context _context;
         readonly Common common;
 
-        public CommomSteps(Context context,ScenarioContext scenarioContext)
+        public CommonSteps(Context context,ScenarioContext scenarioContext)
         {
             _context = context;
              common = new Common(_context.Page!);

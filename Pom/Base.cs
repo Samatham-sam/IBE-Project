@@ -62,12 +62,16 @@ namespace SpecFlowProject.Pom
             }
             return false;
         }
-        public async Task WaitUntilLoaderHidden(){
-            if(await _loadingMask.CountAsync()>0){
-                Thread.Sleep(100);
-                await WaitUntilLoaderHidden();
+        public async Task WaitUntilLoaderHidden()
+        {
+            var deadline = DateTime.UtcNow.AddMilliseconds(30000); // 30 second timeout
+            while (DateTime.UtcNow < deadline)
+            {
+                if (await _loadingMask.CountAsync() == 0)
+                    return;
+                await Task.Delay(100);
             }
-            await Task.Run(()=>{});
+            throw new TimeoutException("Loader did not hide within 30 seconds.");
         }
         private static async Task<bool> WaitVisibleAsync(ILocator locator, int timeoutMs = 8000)
         {
