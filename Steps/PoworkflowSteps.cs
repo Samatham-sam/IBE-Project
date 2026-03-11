@@ -130,5 +130,30 @@ namespace SpecFlowProject.Steps
         {
             await _poworkflowpage.FilterMobileOffline();
         }
+        [Then(@"Capture the Catalog Name")]
+        public async Task Catalognamecaptured()
+        {
+            string selectedCatalogName = await _poworkflowpage.GetSelectedCatalogName();
+            _scenarioContext["SelectedCatalogName"] = selectedCatalogName;
+        }
+
+        [Then(@"In the ShoppingCart Page if any catalog is selected then select only the catalog which was selected items")]
+        public async Task ValidateinShoppingCart()
+        {
+            string selectedCatalogName = _scenarioContext["SelectedCatalogName"].ToString()!;
+            await _poworkflowpage.Oneormoresuppliers(selectedCatalogName);
+        }
+        [Then(@"Capture the Supplier Name")]
+        public async Task Supplier()
+        {
+            string selectedSupplierName = await _poworkflowpage.SupplierName();
+            _scenarioContext["SelectedSupplierName"] = selectedSupplierName;
+        }
+        [Then(@"In the ShoppingCart Page if any supplier is selected then select only the supplier which was selected items")]
+        public async Task OfflineSupplierName()
+        {
+            string selectedSupplierName = _scenarioContext["SelectedSupplierName"].ToString()!;
+            await _poworkflowpage.Oneormoresuppliersforoffline(selectedSupplierName);
+        }
     }
 }

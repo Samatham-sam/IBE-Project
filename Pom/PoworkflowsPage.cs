@@ -76,6 +76,10 @@ public class PoworkflowsPage : Base
     private ILocator OnlinePurchaseOrderbtn => Page.Locator(".infobox.infobox-green.infobox-dark");
     private ILocator OfflinePurchaseOrderbtn => Page.Locator(".infobox.infobox-blue.infobox-dark");
     private ILocator ContractedIconinMobileforOnline => Page.Locator(".attributes span:nth-child(1)");
+    private ILocator Selectcatalogtext => Page.FrameLocator("#v4Container").Locator("div:nth-child(2) > div > div > button > span.k-input-inner > span");
+    private ILocator AllChecboxinShoppingCartpage => Page.Locator("#supplierSelectAll");
+    private ILocator SupplierRows => Page.Locator("#supplierTableWrapper table tbody tr");
+    private ILocator ViewCatalogRows => MainV4Frame.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(8)");
     private async Task<IPage> BringSecondPageToFront()
     {
         var target = Page.Context.Pages.Last();
@@ -324,5 +328,132 @@ public class PoworkflowsPage : Base
         var poLink = lastRow.GetByRole(AriaRole.Link).First;
         await poLink.ScrollIntoViewIfNeededAsync();
         await poLink.ClickAsync();
+    }
+    public async Task<string> GetSelectedCatalogName()
+    {
+        await Selectcatalogtext.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible
+        });
+
+        string catalogName = await Selectcatalogtext.InnerTextAsync();
+        return catalogName.Trim();
+    }
+    public async Task<string> SupplierName()
+    {
+        await ViewCatalogRows.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible
+        });
+
+        string supplierName = await ViewCatalogRows.InnerTextAsync();
+        return supplierName.Trim();
+
+    }
+    private string NormalizeCatalogName(string catalogName)
+    {
+        if (string.IsNullOrWhiteSpace(catalogName))
+            return string.Empty;
+
+        catalogName = catalogName.Trim().ToUpperInvariant();
+        catalogName = catalogName.Replace("AVENDRA ", "").Trim();
+
+        return catalogName;
+    }
+    public async Task Oneormoresuppliers(string selectedCatalogName)
+    {
+        await AllChecboxinShoppingCartpage.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible
+        });
+
+        if (await AllChecboxinShoppingCartpage.IsCheckedAsync())
+        {
+            await AllChecboxinShoppingCartpage.UncheckAsync();
+        }
+
+        int rowCount = await SupplierRows.CountAsync();
+        bool matchFound = false;
+
+        string normalizedSelectedCatalogName = NormalizeCatalogName(selectedCatalogName);
+
+        for (int i = 0; i < rowCount; i++)
+        {
+            var row = SupplierRows.Nth(i);
+            var checkbox = row.Locator("td:nth-child(1) input");
+            var catalogNameCell = row.Locator("td:nth-child(2)");
+
+            string currentCatalogName = (await catalogNameCell.InnerTextAsync()).Trim();
+            string normalizedCurrentCatalogName = NormalizeCatalogName(currentCatalogName);
+
+            if (normalizedCurrentCatalogName.Equals(normalizedSelectedCatalogName, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!await checkbox.IsCheckedAsync())
+                {
+                    await checkbox.CheckAsync();
+                }
+                matchFound = true;
+            }
+            else
+            {
+                if (await checkbox.IsCheckedAsync())
+                {
+                    await checkbox.UncheckAsync();
+                }
+            }
+        }
+
+        Assert.That(matchFound, Is.True,
+            $"Catalog '{selectedCatalogName}' was not found in Shopping Cart page.");
+    }
+    private string NormalizeCatalogName1(string OfflineSupplierName)
+    {
+        if (string.IsNullOrWhiteSpace(OfflineSupplierName))
+            return string.Empty;
+
+        OfflineSupplierName = OfflineSupplierName.Trim().ToUpperInvariant();
+        return OfflineSupplierName;
+    }
+    public async Task Oneormoresuppliersforoffline(string selectedSupplierName)
+    {
+        await AllChecboxinShoppingCartpage.WaitForAsync(new LocatorWaitForOptions
+        {
+            State = WaitForSelectorState.Visible
+        });
+
+        if (await AllChecboxinShoppingCartpage.IsCheckedAsync())
+        {
+            await AllChecboxinShoppingCartpage.UncheckAsync();
+        }
+
+        int rowCount = await SupplierRows.CountAsync();
+        bool matchFound = false;
+
+        for (int i = 0; i < rowCount; i++)
+        {
+            var row = SupplierRows.Nth(i);
+            var checkbox = row.Locator("td:nth-child(1) input");
+            var supplierNameCell = row.Locator("td:nth-child(2)");
+
+            string currentSupplierName = (await supplierNameCell.InnerTextAsync()).Trim();
+
+            if (string.Equals(currentSupplierName, selectedSupplierName, StringComparison.OrdinalIgnoreCase))
+            {
+                if (!await checkbox.IsCheckedAsync())
+                {
+                    await checkbox.CheckAsync();
+                }
+                matchFound = true;
+            }
+            else
+            {
+                if (await checkbox.IsCheckedAsync())
+                {
+                    await checkbox.UncheckAsync();
+                }
+            }
+        }
+
+        Assert.That(matchFound, Is.True, $"Supplier '{selectedSupplierName}' was not found in Shopping Cart page.");
     }
 }

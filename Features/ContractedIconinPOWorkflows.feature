@@ -8,8 +8,10 @@ Scenario Outline: Verify the Contracted Icon is showing or not in PO Workflows f
     Then Click All Suppliers and Select Hosted Catalog
     Then Validate the Contracted Items
     Then Select One or more Checkbox
+    Then Capture the Catalog Name
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
+    Then In the ShoppingCart Page if any catalog is selected then select only the catalog which was selected items
     Then Click Create PO For Selected button
     Then Validate the tooltip
     Then Copy PO Number and Click Submit button
@@ -33,8 +35,10 @@ Scenario Outline: Verify the Contracted Icon is showing or not in Offline PO Wor
     Then Select Offline Suppliers
     Then Validate the Contracted Items
     Then Select One or more Checkbox
+    Then Capture the Supplier Name
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
+    Then In the ShoppingCart Page if any supplier is selected then select only the supplier which was selected items
     Then Click Create PO For Selected button
     Then Accept the PO for Offline 
     Then Validate the tooltip
@@ -49,8 +53,10 @@ Scenario Outline: Verify the Contracted Icon when po is in Pending Approval and 
     Then Click All Suppliers and Select Hosted Catalog
     Then Validate the Contracted Items
     Then Select One or more Checkbox
+    Then Capture the Catalog Name
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
+    Then In the ShoppingCart Page if any catalog is selected then select only the catalog which was selected items
     Then Click Create PO For Selected button
     Then Send PO to the Approver
     Then Validate the tooltip
@@ -73,8 +79,10 @@ Scenario Outline: Verify Contracted Icon when po is in Pending Approval and Decl
     Then Select Offline Suppliers
     Then Validate the Contracted Items
     Then Select One or more Checkbox
+    Then Capture the Supplier Name
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
+    Then In the ShoppingCart Page if any supplier is selected then select only the supplier which was selected items
     Then Click Create PO For Selected button
     Then Send PO to the Approver from Offline
     Then logoff
@@ -96,8 +104,10 @@ Scenario Outline: Verify the PO which is in Rejected
     Then Click All Suppliers and Select Hosted Catalog
     Then Validate the Contracted Items
     Then Select One or more Checkbox
+    Then Capture the Catalog Name
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
+    Then In the ShoppingCart Page if any catalog is selected then select only the catalog which was selected items
     Then Click Create PO For Selected button
     Then Validate the tooltip
     Then Copy PO Number and Click Submit button
@@ -118,8 +128,10 @@ Scenario Outline: Verify the PO which in Mobile Application in Online
     Then Click All Suppliers and Select Hosted Catalog
     Then Validate the Contracted Items
     Then Select One or more Checkbox
+    Then Capture the Catalog Name
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
+    Then In the ShoppingCart Page if any catalog is selected then select only the catalog which was selected items
     Then Click Create PO For Selected button
     Then Send PO to the Approver
     Then Validate the tooltip
@@ -137,8 +149,10 @@ Scenario Outline: Verify the PO which in Mobile Application in Offline
     Then Select Offline Suppliers
     Then Validate the Contracted Items
     Then Select One or more Checkbox
+    Then Capture the Supplier Name
     Then Click Add to Cart button
     Then Validate the items in the Shopping Cart page
+    Then In the ShoppingCart Page if any supplier is selected then select only the supplier which was selected items
     Then Click Create PO For Selected button
     Then Send PO to the Approver from Offline
     Then Validate the tooltip
