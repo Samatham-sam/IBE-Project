@@ -89,6 +89,7 @@ public class ContractedItemIconPage : Base
     {
         await Expect(ItemCheckbox.First).ToBeVisibleAsync();
         await ItemCheckbox.First.ClickAsync();
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
 
     public async Task ClickAddToFavoriteAsync()
@@ -130,7 +131,7 @@ public class ContractedItemIconPage : Base
         if (await header.GetAttributeAsync("aria-expanded") != "true")
             await header.ClickAsync();
 
-        var folder = Page.Locator($"#favoriteNavItems abbr[title='{folderName}']");
+        var folder = Page.Locator("#favoriteNavItems").GetByTitle(folderName, new() { Exact = true });
 
         await Expect(folder).ToBeVisibleAsync();
         await folder.ClickAsync();

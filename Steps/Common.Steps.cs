@@ -48,6 +48,28 @@ namespace SpecFlowProject.Steps
         {
             await common.VpCredentials();
         }
+        [Then(@"Login to site with Super admin username and password")]
+        public async Task SuperAdminLogin()
+        {
+            await common.SuperAdminCredentials();
+        }
+        [Then(@"Login to site with Torn Ranch Supplier credentials")]
+        public async Task TornRanchSupplierLogin()
+        {
+            await common.TornRanchSupplierCredentials();
+        }
+        [Then(@"Login to site with Sushil Israni Approver credentials")]
+        public async Task SushilIsraniRegionApproverLogin()
+        {
+            await common.SushilIsraniRegionApproverCredentials();
+        }
+
+        [Then(@"Login to site with Demo Admin username and password")]
+        public async Task DemoAdminLogin()
+        {
+            await common.DemoAdminCredentials();
+        }
+
         [Then(@"HomePage Loaded")]
         public async Task NotNowpopup()
         {
@@ -58,5 +80,6 @@ namespace SpecFlowProject.Steps
         {
             await common.LogOffClick();
         }
+    
     }
 }

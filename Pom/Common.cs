@@ -14,7 +14,9 @@ namespace SpecFlowProject.Pom
         private ILocator loginSubmit => Page.Locator("button[id='logonButton1']");    
         //private ILocator notNowButton => Page.GetByRole(AriaRole.Button, new() { Name = "Not Now" });
         private ILocator notNowButton => Page.Locator("button:has-text('Not Now')");
-        private ILocator logOffButton => Page.Locator("a[href='/Account/LogOff']");
+        private ILocator welcomeDialog => Page.Locator("div[role='dialog']:has(span.ui-dialog-title:has-text('Welcome to iBuyEfficient!'))").First;
+        private ILocator welcomeDialogCloseIcon => welcomeDialog.Locator("a.ui-dialog-titlebar-close").First;
+        private ILocator logOffButton => Page.Locator("#footerContainer > div > button");
         private ILocator proxyLogOffButton => Page.Locator("a[href='/Account/RemoveProxyUser']");
         private ILocator workArea => Page.Locator("a[href='/Buyer/Home/WorkArea']");
         private ILocator _searchUser => Page.FrameLocator("#classicAspContainer>iframe").Locator("td:nth-child(2) > input[type=text]");
@@ -86,10 +88,47 @@ namespace SpecFlowProject.Pom
              await LoginUser(TestContext.Parameters["VPUserName"]!,TestContext.Parameters["VPPassword"]!,true);
             }
         }
-        // Close the Welcome popup in the home page
+        public async Task SuperAdminCredentials()
+        {
+            if(await IsVisibleAsync(username)){
+             await LoginUser(TestContext.Parameters["SuperAdminUserName"]!,TestContext.Parameters["SuperAdminPassword"]!,true);
+            }
+        }
+        public async Task TornRanchSupplierCredentials()
+        {
+            if(await IsVisibleAsync(username)){
+             await LoginUser(TestContext.Parameters["TornRanchSupplierUserName"]!,TestContext.Parameters["TornRanchSupplierPassword"]!,true);
+            }
+        }
+
+        public async Task SushilIsraniRegionApproverCredentials()
+        {
+            if(await IsVisibleAsync(username)){
+             await LoginUser(TestContext.Parameters["ApproverUserName"]!,TestContext.Parameters["ApproverPassword"]!,true);
+            }
+        }
+
+        public async Task DemoAdminCredentials()
+        {
+            if(await IsVisibleAsync(username)){
+             await LoginUser(TestContext.Parameters["DemoAdminUserName"]!,TestContext.Parameters["DemoAdminPassword"]!,true);
+            }
+        }
         public async Task HomePageLoaded()
         {
-           await notNowButton.EvaluateAsync("node=>node.click()");
+            if (await IsVisibleAsync(welcomeDialog, 500, 10))
+            {
+                if (await notNowButton.IsVisibleAsync())
+                {
+                    await notNowButton.ClickAsync();
+                }
+                else if (await welcomeDialogCloseIcon.IsVisibleAsync())
+                {
+                    await welcomeDialogCloseIcon.ClickAsync();
+                }
+
+                await welcomeDialog.WaitForAsync(new() { State = WaitForSelectorState.Hidden, Timeout = 10_000 });
+            }
         }
         public async Task LogOffClick()
         {

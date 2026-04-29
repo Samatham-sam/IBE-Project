@@ -119,6 +119,11 @@ Scenario Outline: Verify the PO which is in Rejected
     Then Navigate to the Rejcted and Filter the PO Number
     Then Validate the tooltip
     Then logoff
+    Then Login to site with username and password
+    Then Expand Online PO's and Filter the PO in Rejected
+    Then Validate the tooltip
+    Then logoff
+
 
 @MobileContractedIconinOnline
 Scenario Outline: Verify the PO which in Mobile Application in Online

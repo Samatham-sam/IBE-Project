@@ -16,8 +16,6 @@ public class ViewCatalogItemsPage : Base
     private const int ShortTimeoutMs = 8_000;
     private const int PollMs = 200;
     protected ILocator _marketPlaceLink => Page.Locator("h2:has-text('Marketplace')").Nth(0);
-    private ILocator _AllSuppliers => Page.Locator(".nav-supplier-category ul li:nth-child(1)");
-    private ILocator _Onlinesupplierbtn => Page.Locator("button:has-text('Online Suppliers')");
     private ILocator _Offlinesupplierbtn => Page.Locator(".left-title button:nth-child(3)");
     private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(1) > a");
     private ILocator _Offlinecatalog => Page.Locator("a[href='/Buyer/Catalog/ProductList?catalogId=1742209193']");
@@ -80,7 +78,6 @@ public class ViewCatalogItemsPage : Base
     private ILocator GridMfgNumber => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(11)").First;
     private ILocator GridPrice => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(12)").First;
     private ILocator GridWeight => V4.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(13)").First;
-    private ILocator openDropdownLocator => V4.Locator(".relative.catalog-tree-view-dropdown span:nth-child(2)").First;
     private ILocator popupInFrameLocator => V4.Locator("div.k-popup.k-group.k-reset.k-list-container:visible");
     private ILocator popupInPageLocator => Page.Locator("div.k-popup.k-group.k-reset.k-list-container:visible");
     private ILocator AllDropdown => V4.Locator("#catalog-category-dropdown > button > span").First;

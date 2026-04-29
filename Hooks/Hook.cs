@@ -109,7 +109,5 @@ namespace SpecFlowProject.Hooks
                 Console.WriteLine("AfterTestRun cleanup error: " + ex.Message);
             }
          }
-        
-      
     }
 }

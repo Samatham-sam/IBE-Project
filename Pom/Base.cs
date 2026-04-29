@@ -27,7 +27,19 @@ namespace SpecFlowProject.Pom
             Page = page;
         }
         public IPage GetPage() => Page;
+        protected ILocator _marketPlaceLink => Page.Locator("h2:has-text('Marketplace')").Nth(0);
+        protected ILocator _AllSuppliers => Page.Locator("#category-list > li:nth-child(1)");
+        protected ILocator _Onlinesupplierbtn => Page.Locator("button:has-text('Online Suppliers')");
+        protected ILocator PONumber => Page.Locator("#poNumberContainer input");
+        protected ILocator Submitbtn => Page.Locator("#poHeaderIcons div:nth-child(4) div");
+        protected ILocator Checkboxforapproval => Page.Locator("#chkRequireApproval");
+        protected ILocator Continuebtn => Page.Locator(".ui-dialog.ui-widget.ui-widget-content.ui-corner-all.ui-draggable.ui-resizable.ui-dialog-buttons div:nth-child(11) div button:nth-child(1)");
+        protected ILocator Submitbtninapprover => Page.Locator("body > div:nth-child(40) > div > div > button:nth-child(1)");
         private ILocator _loadingMask => Page.FrameLocator("#v4Container").Locator(".k-loading-mask");
+        protected ILocator ContractedIconinMobileforOnline => Page.Locator(".attributes span:nth-child(1)");
+        protected ILocator openDropdownLocator =>Page.FrameLocator("#v4Container").Locator(".relative.catalog-tree-view-dropdown span:nth-child(2)").First;
+
+
         protected async Task<bool> WaitUntilNotVisibleInTable(ILocator elem, float time=200,int times =10){
             if(times == 0){
                 return false;

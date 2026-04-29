@@ -19,10 +19,18 @@
 		<Parameter name="SupplierPassword" value="awssqa123" />
 		<Parameter name="VPUserName" value="DEMOEAST/BW" />
 		<Parameter name="VPPassword" value="awssqa1234" />
+		<Parameter name="SuperAdminUserName" value="AVENDRA/SUPER" />
+		<Parameter name="SuperAdminPassword" value="awssqa123" />
+		<Parameter name="TornRanchSupplierUserName" value="TRAVE" />
+		<Parameter name="TornRanchSupplierPassword" value="awssqa1234" />
+		<Parameter name="ApproverUserName" value="SUSHIL/SIRA" />
+		<Parameter name="ApproverPassword" value="awssqa1234" />
+		<Parameter name="DemoAdminUserName" value="DEMOIND/ADMIN" />
+		<Parameter name="DemoAdminPassword" value="awssqa1234" />
 
 		<!-- Browser Configuration -->
 		<Parameter name="Browser" value="Chromium" />
-		<Parameter name="Headless" value="true" />
+		<Parameter name="Headless" value="false" />
 		<Parameter name="StartTracing" value="false" />
 		<Parameter name="StoreScreenshots" value="true" />
 

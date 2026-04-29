@@ -20,9 +20,6 @@ public class PoworkflowsPage : Base
     private ILocator Createpoforselected => Page.Locator("button:has-text('Create PO for Selected')");
     private ILocator OkbtninConfirmationpopup => Page.Locator("#btnConfirm");
     private ILocator ContractedIcon => Page.Locator(".attributes div span:nth-child(1)");
-    private ILocator Submitbtn => Page.Locator("#poHeaderIcons div:nth-child(4) div");
-    private ILocator PONumber => Page.Locator("#poNumberContainer input");
-    private ILocator Continuebtn => Page.Locator(".ui-dialog.ui-widget.ui-widget-content.ui-corner-all.ui-draggable.ui-resizable.ui-dialog-buttons div:nth-child(11) div button:nth-child(1)");
     private ILocator Onlineposbtn => Page.Locator("#new-onlinePo-activity");
     private ILocator Filterpo => _activePage.Locator("#gridSearchSpan input");
     private ILocator POnumberhyperlink => _activePage.Locator(".k-grid-content.k-auto-scrollable table tbody tr td:nth-child(2)");
@@ -42,10 +39,9 @@ public class PoworkflowsPage : Base
     private ILocator Declinebtn => Page.Locator("#actionButtonContainer div:nth-child(2)");
     private ILocator Declinedfolder => Page.Locator("#onlinePONavItems > li.iconifiedPOStatusDeclined");
     private ILocator DeclinedFolderinOffline => Page.Locator("#offlinePONavItems > li.iconifiedPOStatusDeclined");
-    private ILocator Checkboxforapproval => Page.Locator("#chkRequireApproval");
+    private ILocator Rejected => Page.Locator("#onlinePONavItems > li.iconifiedPOStatusRejected");    
     private ILocator AvendraDemoEastRegion => Page.Locator("#dialog-validation-results #gview_treegridCompanies tr.ui-widget-content:nth-child(3)");
     private ILocator VP => Page.Locator("#dialog-validation-results #gview_treegridUsers tr.ui-widget-content:nth-child(2) td:nth-child(2)");
-    private ILocator Submitbtninapprover => Page.Locator("body > div:nth-child(40) > div.ui-dialog-buttonpane.ui-widget-content.ui-helper-clearfix > div > button:nth-child(1)");
     private ILocator Continuebuttoninoffline => Page.Locator("body > div:nth-child(41) > div.ui-dialog-buttonpane.ui-widget-content.ui-helper-clearfix > div > button:nth-child(1)");
     private ILocator _sendForSubmitApproval => Page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
     private ILocator _OfflineFolder => Page.Locator("#ui-accordion-accordion-header-4");
@@ -120,8 +116,7 @@ public class PoworkflowsPage : Base
     }
     public async Task FilterPONum()
     {
-        if (string.IsNullOrWhiteSpace(SavedPONumber))
-            throw new Exception("SavedPONumber is empty. Call submitbtn() first.");
+        if (await IsVisibleAsync(_notNowButton, 1000, 5)) await _notNowButton.ClickAsync();
 
         await Onlineposbtn.ClickAsync();
         await Filterpo.FillAsync(SavedPONumber);
@@ -211,16 +206,18 @@ public class PoworkflowsPage : Base
         await Filterpo.PressAsync("Enter");
         await POnumberhyperlink.ClickAsync();
     }
-    public async Task Pendingapproval()
-    {
-        if (await IsVisibleAsync(_notNowButton, 1000, 5))
-            await _notNowButton.ClickAsync();
-        await _OnlinePOLink.ClickAsync();
+    public async Task Pendingapproval(string poNumber) 
+    { 
+        if (await IsVisibleAsync(_notNowButton, 1000, 5)) await _notNowButton.ClickAsync(); 
+        await _OnlinePOLink.ClickAsync(); 
         await _ActionRequiredbtn.ClickAsync();
-        await Filterpotext.FillAsync(SavedPONumber);
-        await Filterpotext.PressAsync("Enter");
-        await Pohyperlinkbtn.ClickAsync();
+        await Task.Delay(1000); // replaced Thread.Sleep with async-safe alternative
+        await Filterpotext.ClickAsync();
+        await Filterpotext.FillAsync(poNumber); 
+        await Filterpotext.PressAsync("Enter"); 
+        await Pohyperlinkbtn.ClickAsync(); 
     }
+
     public async Task Declinefun()
     {
         await Declinebtn.ClickAsync();
@@ -236,13 +233,28 @@ public class PoworkflowsPage : Base
         await VP.ClickAsync();
         await Submitbtninapprover.ClickAsync();
     }
-    public async Task DeclinedFolder()
+    public async Task DeclinedFolder(string? poNumber = null)
     {
+        var poToFilter = poNumber ?? SavedPONumber
+        ?? throw new Exception("PO Number is not available for DeclinedFolder");
         if (await IsVisibleAsync(_notNowButton, 1000, 5))
             await _notNowButton.ClickAsync();
         await _OnlinePOLink1.ClickAsync();
         await Declinedfolder.ClickAsync();
-        await Filterpo.FillAsync(SavedPONumber);
+        await Filterpo.FillAsync(poToFilter);
+        await Filterpo.PressAsync("Enter");
+        await POnumberhyperlink.ClickAsync();
+    }
+
+    public async Task RejectedFolder(string? poNumber = null)
+    {
+        var poToFilter = poNumber ?? SavedPONumber
+        ?? throw new Exception("PO Number is not available for RejectedFolder");
+        if (await IsVisibleAsync(_notNowButton, 1000, 5))
+            await _notNowButton.ClickAsync();
+        await _OnlinePOLink1.ClickAsync();
+        await Rejected.ClickAsync();
+        await Filterpo.FillAsync(poToFilter);
         await Filterpo.PressAsync("Enter");
         await POnumberhyperlink.ClickAsync();
     }
