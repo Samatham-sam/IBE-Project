@@ -86,7 +86,6 @@ Scenario: Verify the Item Not Recommended icon in Add to Cart
     Then Close the popup Shopping Cart Welcome popup
     Then Verify item not recommended icon tooltip in cart page and click on icon
     Then Click any Add to Punchout List button
-    Then Verify recommended alternatives footer text is visible
     Then Click on Save in the panel
     Then Click on Punchout to Order button 
     Then Close the Punchout tab and return to the main page

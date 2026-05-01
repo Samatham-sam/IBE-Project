@@ -33,13 +33,13 @@ namespace SpecFlowProject.Steps
             await _poworkflowpage.Tooltipvalidation();
         }
 
-[Then(@"Copy PO Number and Click Submit button")]
-public async Task Submitbtn()
-{
-    await _poworkflowpage.submitbtn();
-    _scenarioContext["PONumber"] = _poworkflowpage.SavedPONumber
-        ?? throw new Exception("PO Number was not captured during submitbtn");
-}
+        [Then(@"Copy PO Number and Click Submit button")]
+        public async Task Submitbtn()
+        {
+            await _poworkflowpage.submitbtn();
+            _scenarioContext["PONumber"] = _poworkflowpage.SavedPONumber
+            ?? throw new Exception("PO Number was not captured during submitbtn");
+        }
 
         [Then(@"Select Online PO and Filter the PO Number")]
         public async Task Filterpo()
@@ -81,6 +81,12 @@ public async Task Submitbtn()
                 throw new Exception("PO number is null or missing from ScenarioContext");
 
             await _poworkflowpage.Pendingapproval(savedPONumber);
+        }
+       [Then(@"Expand Invoice Manager And Enter View Invoice in Offline")]
+        public async Task OfflineInvoice()
+        {
+            await _poworkflowpage.ExpandInvoicePage();
+            await _poworkflowpage.Offlineinvoice();
         }
 
         [Then(@"Decline the PO")]

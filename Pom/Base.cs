@@ -37,7 +37,6 @@ namespace SpecFlowProject.Pom
         protected ILocator Submitbtninapprover => Page.Locator("body > div:nth-child(40) > div > div > button:nth-child(1)");
         private ILocator _loadingMask => Page.FrameLocator("#v4Container").Locator(".k-loading-mask");
         protected ILocator ContractedIconinMobileforOnline => Page.Locator(".attributes span:nth-child(1)");
-        protected ILocator openDropdownLocator =>Page.FrameLocator("#v4Container").Locator(".relative.catalog-tree-view-dropdown span:nth-child(2)").First;
 
 
         protected async Task<bool> WaitUntilNotVisibleInTable(ILocator elem, float time=200,int times =10){

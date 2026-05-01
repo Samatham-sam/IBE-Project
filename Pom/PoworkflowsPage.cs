@@ -75,6 +75,7 @@ public class PoworkflowsPage : Base
     private ILocator Selectcatalogtext => Page.FrameLocator("#v4Container").Locator("div:nth-child(2) > div > div > button > span.k-input-inner > span");
     private ILocator AllChecboxinShoppingCartpage => Page.Locator("#supplierSelectAll");
     private ILocator SupplierRows => Page.Locator("#supplierTableWrapper table tbody tr");
+    private ILocator ContinueSubmitbtn => Page.Locator("body > div.ui-dialog.ui-widget.ui-widget-content.ui-corner-all.ui-draggable.ui-resizable.ui-dialog-buttons > div.ui-dialog-buttonpane.ui-widget-content.ui-helper-clearfix > div > button:nth-child(1)");
     private ILocator ViewCatalogRows => MainV4Frame.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(8)");
     private async Task<IPage> BringSecondPageToFront()
     {
@@ -111,6 +112,8 @@ public class PoworkflowsPage : Base
     public async Task submitbtn()
     {
         SavedPONumber = await PONumber.InputValueAsync();
+     //   await ContinueSubmitbtn.ClickAsync();
+
         await Submitbtn.ClickAsync();
         await Continuebtn.ClickAsync();
     }

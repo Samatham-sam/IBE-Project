@@ -450,7 +450,7 @@ public async Task ClickAllSuppliersAndSelectTronRanchSupplier()
     
     public async Task VerifyItemNotRecommendedTooltipInPictureViewAndClickIcon()
     {
-        var icon = Page.FrameLocator("#v4Container").Locator("#product-card-24-EDGE-T > div > div > div > div > svg > path:nth-child(3)");
+        var icon = Page.FrameLocator("#v4Container").Locator("#product-card-24-EDGE-T > div > div > div > svg > path:nth-child(4)");
         await icon.WaitForAsync();
         await icon.HoverAsync();
         await icon.ClickAsync();

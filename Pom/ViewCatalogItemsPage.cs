@@ -20,6 +20,7 @@ public class ViewCatalogItemsPage : Base
     private ILocator _Selectcatalog => Page.Locator("#main-catalogs-section > div.catalog-display > div:nth-child(1) > a");
     private ILocator _Offlinecatalog => Page.Locator("a[href='/Buyer/Catalog/ProductList?catalogId=1742209193']");
     private ILocator _favoritesProductsbtn => Page.Locator("h2:has-text('Favorite Products')");
+    private ILocator openDropdownLocator =>Page.FrameLocator("#v4Container").Locator(".relative.catalog-tree-view-dropdown span:nth-child(2)").First;
     private ILocator _CartItems => Page.Locator(".cartItems");
     private ILocator _Xbtn => Page.Locator(".ui-dialog.ui-widget.ui-widget-content.ui-corner-all.helpDialog.ui-draggable.ui-resizable.ui-dialog-buttons a");
     private ILocator favItemCells => Page.Locator("table#favoriteSummaryGrid td[aria-describedby='favoriteSummaryGrid_ItemNum']");
@@ -63,7 +64,7 @@ public class ViewCatalogItemsPage : Base
     private ILocator UomItems => V4.Locator(".k-list ul li");
     private ILocator Savebtn => V4.Locator(".slide-pane__content div button:nth-child(1)").First;
     private ILocator InfoDescription => V4.Locator(".flex.flex-col div h2").First;
-    private ILocator InfoPrice => V4.Locator(".flex.flex-col div p").First;
+    private ILocator InfoPrice => panel.Locator("span.text-lg.font-bold").First;
     private ILocator InfoUPC => V4.Locator("div:nth-child(1) > div > div:nth-child(6) > span:nth-child(2)").First;
     private ILocator InfoUNSPSC => V4.Locator("div:nth-child(1) > div > div:nth-child(7) > span:nth-child(2)").First;
     private ILocator InfoMfgName => V4.Locator("div:nth-child(2) > div > div:nth-child(1) > span:nth-child(2)").First;
@@ -626,7 +627,29 @@ public class ViewCatalogItemsPage : Base
     {
         await Savebtn.ClickAsync();
     }
-    private static string NormalizePrice(string raw)
+
+
+private static string NormalizePrice(string raw)
+{
+    var match = Regex.Match(raw, @"\d+(\.\d+)?");
+
+    if (!match.Success)
+        return raw.Trim();
+
+    var number = match.Value;
+
+    if (decimal.TryParse(number, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+    {
+        if (d == decimal.Truncate(d))
+            return decimal.Truncate(d).ToString(CultureInfo.InvariantCulture);
+
+        return d.ToString(CultureInfo.InvariantCulture);
+    }
+
+    return number;
+}
+
+ /*   private static string NormalizePrice(string raw)
     {
         var text = raw.Trim();
         text = Regex.Replace(text, @"[^\d\.\-]", "");
@@ -637,7 +660,9 @@ public class ViewCatalogItemsPage : Base
             return d.ToString(CultureInfo.InvariantCulture);
         }
         return raw.Trim();
-    }
+    } */
+
+
     private static string NormalizeNumber(string raw)
     {
         var text = raw.Trim();
@@ -654,7 +679,15 @@ public class ViewCatalogItemsPage : Base
     {
         await Expect(InfoDescription).ToHaveTextAsync(new Regex(Regex.Escape(expected.Description)), new() { Timeout = DefaultTimeoutMs });
         var actualDescription = (await InfoDescription.InnerTextAsync()).Trim();
-        var actualPrice = NormalizePrice(await InfoPrice.InnerTextAsync());
+      //  var actualPrice = NormalizePrice(await InfoPrice.InnerTextAsync());
+var rawPrice = await InfoPrice.InnerTextAsync();
+Console.WriteLine($"RAW UI PRICE: {rawPrice}");
+
+var actualPrice = NormalizePrice(rawPrice);
+
+Console.WriteLine($"EXPECTED PRICE: {expected.Price}");
+Console.WriteLine($"ACTUAL PRICE: {actualPrice}");
+
         var actualUpc = (await InfoUPC.InnerTextAsync()).Trim();
         var actualUnspsc = (await InfoUNSPSC.InnerTextAsync()).Trim();
         var actualMfgName = (await InfoMfgName.InnerTextAsync()).Trim();

@@ -31,4 +31,16 @@ public class PunchoutStep
         await _PunchoutsPage.OpenExternalCatalogButton();
     }
 
+    [Then(@"Select the punchout item form external site")]
+    public async Task SelectThePunchoutItemFromExternalSite()
+    {
+        await _PunchoutsPage.SelectPunchoutItemFromExternalSite();
+    }
+
+    [Then(@"Click on Filter By and Search for captured Item number")]
+    public async Task ClickOnFilterByAndSearchForCapturedItemNumber()
+    {
+        await _PunchoutsPage.FilterByAndVerifyCapturedItemDetails();
+    }   
+
 }

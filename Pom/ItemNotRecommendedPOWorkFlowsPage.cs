@@ -21,7 +21,7 @@ public class ItemNotRecommendedPOWorkFlowsPage : Base
     private ILocator TooltipinclosedState => Page.Locator(".attributes div span:nth-child(1)");
     private ILocator SushilIsraniRegionApprover => Page.Locator("#dialog-validation-results #gview_treegridCompanies tr.ui-widget-content:nth-child(55)");
     private ILocator VPContact => Page.Locator("#dialog-validation-results #gview_treegridUsers tr.ui-widget-content:nth-child(2) td:nth-child(2)");
-    private ILocator ApprovalSubmitBtn => Page.Locator("body > div:nth-child(46) > div.ui-dialog-buttonpane.ui-widget-content.ui-helper-clearfix > div > button:nth-child(1)");
+    private ILocator ApprovalSubmitBtn => Page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
     private ILocator OnlinePOsLink => Page.Locator("#ui-accordion-accordion-header-2");
     private ILocator ItemNotRecommendedIconInMobile => Page.Locator("#rowId_1 > td.attributes > div > span.iconifiedRebateItem.showCaption");
 
