@@ -33,8 +33,8 @@ namespace SpecFlowProject.Pom
         protected ILocator PONumber => Page.Locator("#poNumberContainer input");
         protected ILocator Submitbtn => Page.Locator("#poHeaderIcons div:nth-child(4) div");
         protected ILocator Checkboxforapproval => Page.Locator("#chkRequireApproval");
-        protected ILocator Continuebtn => Page.Locator(".ui-dialog.ui-widget.ui-widget-content.ui-corner-all.ui-draggable.ui-resizable.ui-dialog-buttons div:nth-child(11) div button:nth-child(1)");
-        protected ILocator Submitbtninapprover => Page.Locator("body > div:nth-child(40) > div > div > button:nth-child(1)");
+        protected ILocator Continuebtn => Page.Locator("body > div:nth-child(47) > div.ui-dialog-buttonpane.ui-widget-content.ui-helper-clearfix > div > button:nth-child(1)");
+        protected ILocator Submitbtninapprover => Page.GetByRole(AriaRole.Button, new() { Name = "Submit" });
         private ILocator _loadingMask => Page.FrameLocator("#v4Container").Locator(".k-loading-mask");
         protected ILocator ContractedIconinMobileforOnline => Page.Locator(".attributes span:nth-child(1)");
 

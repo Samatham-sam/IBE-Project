@@ -60,7 +60,7 @@ public class PoworkflowsPage : Base
     private ILocator xBtnInInvoice => ActiveV4Frame.Locator("div.k-window-actions.k-dialog-actions > button");
     private ILocator invoiceInputField => ActiveV4Frame.Locator("div > div:nth-child(1) > div:nth-child(1) > span > span > input:nth-child(1)");
     private ILocator dateCalendar => ActiveV4Frame.Locator("div > div:nth-child(7) > div > span > span > button > span");
-    private ILocator dateSelect => ActiveV4Frame.Locator(".k-calendar-view.k-vstack.k-calendar-monthview tbody:nth-child(2) tr:nth-child(2) td:nth-child(1)");
+    private ILocator dateSelect => ActiveV4Frame.Locator(".k-calendar-view.k-vstack.k-calendar-monthview tbody:nth-child(2) tr:nth-child(2) td:nth-child(6)");
     private ILocator notesText => ActiveV4Frame.Locator("#invoiceGLSummaryGrid > div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(3) > span > span > input");
     private ILocator saveBtn => ActiveV4Frame.Locator("button:has-text('Save')");
     private ILocator completeBtn => ActiveV4Frame.Locator("#root > main > div > div.flex.flex-wrap > div:nth-child(3) > button > span");
@@ -77,6 +77,8 @@ public class PoworkflowsPage : Base
     private ILocator SupplierRows => Page.Locator("#supplierTableWrapper table tbody tr");
     private ILocator ContinueSubmitbtn => Page.Locator("body > div.ui-dialog.ui-widget.ui-widget-content.ui-corner-all.ui-draggable.ui-resizable.ui-dialog-buttons > div.ui-dialog-buttonpane.ui-widget-content.ui-helper-clearfix > div > button:nth-child(1)");
     private ILocator ViewCatalogRows => MainV4Frame.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(8)");
+    private ILocator ContinueandSubmitpobtn => Page.Locator("button:has-text('Continue & Submit PO')");
+    private ILocator ContinuebtninApproval => Page.GetByRole(AriaRole.Button, new() { Name = "Continue" });
     private async Task<IPage> BringSecondPageToFront()
     {
         var target = Page.Context.Pages.Last();
@@ -112,9 +114,8 @@ public class PoworkflowsPage : Base
     public async Task submitbtn()
     {
         SavedPONumber = await PONumber.InputValueAsync();
-     //   await ContinueSubmitbtn.ClickAsync();
-
         await Submitbtn.ClickAsync();
+        await ContinueandSubmitpobtn.ClickAsync();
         await Continuebtn.ClickAsync();
     }
     public async Task FilterPONum()
@@ -211,7 +212,8 @@ public class PoworkflowsPage : Base
     }
     public async Task Pendingapproval(string poNumber) 
     { 
-        if (await IsVisibleAsync(_notNowButton, 1000, 5)) await _notNowButton.ClickAsync(); 
+        if (await IsVisibleAsync(_notNowButton, 1000, 5))
+            await _notNowButton.ClickAsync(); 
         await _OnlinePOLink.ClickAsync(); 
         await _ActionRequiredbtn.ClickAsync();
         await Task.Delay(1000); // replaced Thread.Sleep with async-safe alternative
@@ -230,8 +232,9 @@ public class PoworkflowsPage : Base
     {
         SavedPONumber = await PONumber.InputValueAsync();
         await Submitbtn.ClickAsync();
+        await ContinueandSubmitpobtn.ClickAsync();
         await Checkboxforapproval.ClickAsync();
-        await Continuebtn.ClickAsync();
+        await ContinuebtninApproval.ClickAsync();
         await AvendraDemoEastRegion.ClickAsync();
         await VP.ClickAsync();
         await Submitbtninapprover.ClickAsync();
