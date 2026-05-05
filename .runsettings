@@ -30,7 +30,7 @@
 
 		<!-- Browser Configuration -->
 		<Parameter name="Browser" value="Chromium" />
-		<Parameter name="Headless" value="false" />
+		<Parameter name="Headless" value="true" />
 		<Parameter name="StartTracing" value="false" />
 		<Parameter name="StoreScreenshots" value="true" />
 
