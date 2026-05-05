@@ -75,13 +75,14 @@ namespace SpecFlowProject.Steps
         [Then(@"Expand Pending Approval and Filter the PO")]
         public async Task PendingApproval()
         {
-            var savedPONumber = _scenarioContext["PONumber"]?.ToString();
-
-            if (string.IsNullOrEmpty(savedPONumber))
-                throw new Exception("PO number is null or missing from ScenarioContext");
-
+            if (!_scenarioContext.TryGetValue("PONumber", out string savedPONumber) ||
+                string.IsNullOrWhiteSpace(savedPONumber))
+            {
+                throw new Exception("PONumber is missing from ScenarioContext.");
+            }
             await _poworkflowpage.Pendingapproval(savedPONumber);
         }
+
        [Then(@"Expand Invoice Manager And Enter View Invoice in Offline")]
         public async Task OfflineInvoice()
         {
@@ -98,7 +99,11 @@ namespace SpecFlowProject.Steps
         [Then(@"Send PO to the Approver")]
         public async Task Sendpotoapprover()
         {
-            await _poworkflowpage.Approver();
+            var savedPONumber = await _poworkflowpage.Approver();
+            if (string.IsNullOrWhiteSpace(savedPONumber))
+                throw new Exception("PO number was not captured in Approver method.");
+            _scenarioContext["PONumber"] = savedPONumber;
+            Console.WriteLine($"Saved PO Number: {savedPONumber}");
         }
 
         [Then(@"Expand Online PO's and Filter the PO in Declined")]

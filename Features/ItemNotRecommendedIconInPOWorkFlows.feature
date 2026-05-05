@@ -1,5 +1,5 @@
 @ItemNotRecommendedIconInPOWorkflows
-Feature: PO Workflows for Online
+Feature: Item Not Recommended PO Workflows for Online
 @OnlinePOisinSubmittedandAcceptedforItemNotRecommended
 Scenario Outline: Verify the Item Not Recommended Icon is showing or not in PO Workflows for both Submitted and Accepted
     Given Open the Web url 
