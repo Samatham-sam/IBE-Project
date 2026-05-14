@@ -77,7 +77,7 @@ public class PoworkflowsPage : Base
     private ILocator SupplierRows => Page.Locator("#supplierTableWrapper table tbody tr");
     private ILocator ContinueSubmitbtn => Page.Locator("body > div.ui-dialog.ui-widget.ui-widget-content.ui-corner-all.ui-draggable.ui-resizable.ui-dialog-buttons > div.ui-dialog-buttonpane.ui-widget-content.ui-helper-clearfix > div > button:nth-child(1)");
     private ILocator ViewCatalogRows => MainV4Frame.Locator("div.k-grid-container > div > div:nth-child(1) > table > tbody > tr:nth-child(1) > td:nth-child(8)");
-    private ILocator ContinueandSubmitpobtn => Page.Locator("button:has-text('Continue & Submit PO')");
+    private ILocator ContinueandSubmitpobtn => Page.GetByRole(AriaRole.Button, new() { Name = "Continue & Submit PO" });
     private ILocator ContinuebtninApproval => Page.GetByRole(AriaRole.Button, new() { Name = "Continue" });
     private async Task<IPage> BringSecondPageToFront()
     {

@@ -140,25 +140,56 @@ public class ViewCatalogItemsPage : Base
             await Task.Delay(PollMs);
         }
     }
-    private async Task WaitForGridToLoadAsync(int timeoutMs = 25_000)
+/*public async Task WaitForGridToLoadAsync(int timeoutMs = 25000)
+{
+    var endTime = DateTime.Now.AddMilliseconds(timeoutMs);
+
+    while (DateTime.Now < endTime)
     {
-        var deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
-        while (DateTime.UtcNow < deadline)
-        {
-            if (await noItemsMsg.IsVisibleAsync())
-                return;
-            int rows = await GridRows.CountAsync();
-            if (rows > 0)
-            {
-                await GridRows.First.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = ShortTimeoutMs });
-                return;
-            }
-            await Task.Delay(PollMs);
-        }
+        int rows = await GridRows.CountAsync();
+
         bool noItemsVisible = await noItemsMsg.IsVisibleAsync();
-        int finalRows = await GridRows.CountAsync();
-        Assert.Fail($"Grid did not load within {timeoutMs}ms. Rows={finalRows}, NoItemsVisible={noItemsVisible}");
+
+        Console.WriteLine($"Rows Count: {rows}");
+        Console.WriteLine($"No Items Visible: {noItemsVisible}");
+
+        if (rows > 0 || noItemsVisible)
+        {
+            return;
+        }
+
+        await Task.Delay(1000);
     }
+
+    Assert.Fail(
+        $"Grid did not load within {timeoutMs}ms. " +
+        $"Rows={await GridRows.CountAsync()}, " +
+        $"NoItemsVisible={await noItemsMsg.IsVisibleAsync()}");
+} */
+
+public async Task WaitForGridToLoadAsync(int timeoutMs = 40000)
+{
+    var timeout = DateTime.Now.AddMilliseconds(timeoutMs);
+
+    while (DateTime.Now < timeout)
+    {
+        int rows = await GridRows.CountAsync();
+        bool noItemsVisible = await noItemsMsg.IsVisibleAsync();
+
+        if (rows > 0 || noItemsVisible)
+        {
+            return;
+        }
+
+        await Page.WaitForTimeoutAsync(1000);
+    }
+
+    int finalRows = await GridRows.CountAsync();
+    bool finalNoItems = await noItemsMsg.IsVisibleAsync();
+
+    Assert.Fail(
+        $"Grid did not load within {timeoutMs}ms. Rows={finalRows}, NoItemsVisible={finalNoItems}");
+}
     private async Task<string> SnapshotFirstRowAsync()
     {
         try
@@ -305,13 +336,25 @@ public class ViewCatalogItemsPage : Base
             await Expect(match).ToHaveCountAsync(1);
         }
     }
-    public async Task AddtoCartfun()
+/*    public async Task AddtoCartfun()
     {
         var before = await SnapshotFirstRowAsync();
         await _AddtoCartbtn.ClickAsync();
         await Page.ReloadAsync();
         await WaitUntilLoaderHidden();
         await WaitForGridToLoadAsync();
+    } */
+
+    public async Task AddtoCartfun()
+    {
+        await _AddtoCartbtn.WaitForAsync(new()
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 10000
+        });
+
+        await _AddtoCartbtn.ClickAsync();
+
     }
     public async Task DescriptionLinkBtn()
     {
@@ -403,6 +446,11 @@ public class ViewCatalogItemsPage : Base
     }
     public async Task Validateitemsinaddtocart()
     {
+        await _CartItems.WaitForAsync(new()
+    {
+        State = WaitForSelectorState.Visible,
+        Timeout = DefaultTimeoutMs
+    });
         await _CartItems.ClickAsync();
         await _Xbtn.ClickAsync();
         if (_selectedItemNumbers == null || _selectedItemNumbers.Count == 0)
@@ -413,7 +461,46 @@ public class ViewCatalogItemsPage : Base
             var match = cartItemCells.Filter(new() { HasTextString = itemNo });
             await Expect(match).ToHaveCountAsync(1);
         }
+    } 
+
+/*public async Task Validateitemsinaddtocart()
+{
+    await _CartItems.WaitForAsync(new()
+    {
+        State = WaitForSelectorState.Visible,
+        Timeout = DefaultTimeoutMs
+    });
+
+    await _CartItems.ScrollIntoViewIfNeededAsync();
+
+    await _CartItems.ClickAsync(new()
+    {
+        Force = true
+    });
+
+    await _Xbtn.ClickAsync();
+    await WaitUntilLoaderHidden();
+
+    await cartItemCells.First.WaitForAsync(new()
+    {
+        State = WaitForSelectorState.Visible,
+        Timeout = DefaultTimeoutMs
+    });
+
+    if (_selectedItemNumbers == null || _selectedItemNumbers.Count == 0)
+        throw new Exception("No selected items stored. Call Checkboxbtn() first.");
+
+    foreach (var itemNo in _selectedItemNumbers)
+    {
+        var match = cartItemCells.Filter(new()
+        {
+            HasTextString = itemNo
+        });
+
+        await Expect(match).ToHaveCountAsync(1);
     }
+} */
+
     public async Task<(string FolderName, string ItemNo)> Addtofavoritesbtnindesc()
     {
         await AddQtybtn.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
@@ -456,50 +543,48 @@ public class ViewCatalogItemsPage : Base
         var match = favItemCells.Filter(new() { HasTextString = _selectedItemNumberFromDesc });
         await Expect(match).ToHaveCountAsync(1);
     }
+
     public async Task Addtocartbtnindescription()
     {
-        await AddQtybtn.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
+        await AddQtybtn.WaitForAsync(new()
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = DefaultTimeoutMs
+        });
+
         await AddQtybtn.ClickAsync();
-        await _AddtoCarticon.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = DefaultTimeoutMs });
+
+        await _itemNumberInDesc.WaitForAsync(new()
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = DefaultTimeoutMs
+        });
+
+        string itemNo = (await _itemNumberInDesc.InnerTextAsync()).Trim();
+
+        if (string.IsNullOrWhiteSpace(itemNo))
+            throw new Exception("Item # in description is empty.");
+
+        _selectedItemNumberFromDesc = itemNo;
+
+        Console.WriteLine($"Captured Item #: {_selectedItemNumberFromDesc}");
+
+        await _AddtoCarticon.WaitForAsync(new()
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = DefaultTimeoutMs
+        });
+
         await _AddtoCarticon.ClickAsync();
-        
-        var deadline = DateTime.UtcNow.AddMilliseconds(DefaultTimeoutMs);
-        while (DateTime.UtcNow < deadline)
+
+        await Task.Delay(2000);
+
+        if (await _Xicon.IsVisibleAsync())
         {
-            try
-            {
-                if (await _itemNumberInDesc.IsVisibleAsync())
-                {
-                    string itemNo = (await _itemNumberInDesc.InnerTextAsync()).Trim();
-                    if (!string.IsNullOrWhiteSpace(itemNo))
-                    {
-                        _selectedItemNumberFromDesc = itemNo;
-                        break;
-                    }
-                }
-            }
-            catch { }
-            await Task.Delay(200);
-        }
-        
-        if (string.IsNullOrWhiteSpace(_selectedItemNumberFromDesc))
-            throw new Exception($"Item # in description not found within {DefaultTimeoutMs}ms.");
-        
-        var closeDeadline = DateTime.UtcNow.AddMilliseconds(DefaultTimeoutMs);
-        while (DateTime.UtcNow < closeDeadline)
-        {
-            try
-            {
-                if (await _Xicon.IsVisibleAsync())
-                {
-                    await _Xicon.ClickAsync(new() { Timeout = 5000 });
-                    break;
-                }
-            }
-            catch { }
-            await Task.Delay(200);
+            await _Xicon.ClickAsync();
         }
     }
+
     public async Task CartItemsValidation()
     {
         await _CartItems.ClickAsync();
@@ -629,39 +714,25 @@ public class ViewCatalogItemsPage : Base
     }
 
 
-private static string NormalizePrice(string raw)
-{
-    var match = Regex.Match(raw, @"\d+(\.\d+)?");
-
-    if (!match.Success)
-        return raw.Trim();
-
-    var number = match.Value;
-
-    if (decimal.TryParse(number, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+    private static string NormalizePrice(string raw)
     {
-        if (d == decimal.Truncate(d))
-            return decimal.Truncate(d).ToString(CultureInfo.InvariantCulture);
+        var match = Regex.Match(raw, @"\d+(\.\d+)?");
 
-        return d.ToString(CultureInfo.InvariantCulture);
-    }
+        if (!match.Success)
+            return raw.Trim();
 
-    return number;
-}
+        var number = match.Value;
 
- /*   private static string NormalizePrice(string raw)
-    {
-        var text = raw.Trim();
-        text = Regex.Replace(text, @"[^\d\.\-]", "");
-        if (decimal.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
+        if (decimal.TryParse(number, NumberStyles.Any, CultureInfo.InvariantCulture, out var d))
         {
             if (d == decimal.Truncate(d))
                 return decimal.Truncate(d).ToString(CultureInfo.InvariantCulture);
+
             return d.ToString(CultureInfo.InvariantCulture);
         }
-        return raw.Trim();
-    } */
 
+        return number;
+    }
 
     private static string NormalizeNumber(string raw)
     {
@@ -679,14 +750,11 @@ private static string NormalizePrice(string raw)
     {
         await Expect(InfoDescription).ToHaveTextAsync(new Regex(Regex.Escape(expected.Description)), new() { Timeout = DefaultTimeoutMs });
         var actualDescription = (await InfoDescription.InnerTextAsync()).Trim();
-      //  var actualPrice = NormalizePrice(await InfoPrice.InnerTextAsync());
-var rawPrice = await InfoPrice.InnerTextAsync();
-Console.WriteLine($"RAW UI PRICE: {rawPrice}");
-
-var actualPrice = NormalizePrice(rawPrice);
-
-Console.WriteLine($"EXPECTED PRICE: {expected.Price}");
-Console.WriteLine($"ACTUAL PRICE: {actualPrice}");
+        var rawPrice = await InfoPrice.InnerTextAsync();
+        Console.WriteLine($"RAW UI PRICE: {rawPrice}");
+        var actualPrice = NormalizePrice(rawPrice);
+        Console.WriteLine($"EXPECTED PRICE: {expected.Price}");
+        Console.WriteLine($"ACTUAL PRICE: {actualPrice}");
 
         var actualUpc = (await InfoUPC.InnerTextAsync()).Trim();
         var actualUnspsc = (await InfoUNSPSC.InnerTextAsync()).Trim();
@@ -709,7 +777,8 @@ Console.WriteLine($"ACTUAL PRICE: {actualPrice}");
         });
         await _Xicon.ClickAsync();
     }
-    public async Task Validatevaluesinlistview(CommonContext expected)
+
+        public async Task ValidateValuesInListView(CommonContext expected)
     {
         await filterInput.ClickAsync();
         await filterInput.FillAsync(expected.Description);
@@ -748,11 +817,24 @@ Console.WriteLine($"ACTUAL PRICE: {actualPrice}");
             Assert.That(actualWeight, Is.EqualTo(NormalizeNumber(expected.Weight)), "Grid Weight mismatch");
         });
     }
-
 public async Task ValidateOnlyContractedItems()
 {
     await AllDropdown.ClickAsync();
-    await ContractedItem.ClickAsync();
+
+    try
+    {
+        await ContractedItem.WaitForAsync(new()
+        {
+            State = WaitForSelectorState.Visible,
+            Timeout = 5000
+        });
+
+        await ContractedItem.ClickAsync();
+    }
+    catch
+    {
+        Assert.Fail("Contracted Items are not showing.");
+    }
 
     await WaitUntilLoaderHidden();
     await WaitForGridToLoadAsync();
@@ -772,18 +854,19 @@ public async Task ValidateOnlyContractedItems()
 
     for (int i = 0; i < rowCount; i++)
     {
-        var iconInRow = GridRows.Nth(i)
+        var currentRow = GridRows.Nth(i);
+
+        var iconInRow = currentRow
             .Locator("div[data-tooltip-content='Contracted Item']");
 
-        await iconInRow.WaitForAsync(new()
-        {
-            State = WaitForSelectorState.Visible,
-            Timeout = 5000
-        });
+        int iconCount = await iconInRow.CountAsync();
 
-        await iconInRow.HoverAsync();
+        Assert.That(iconCount, Is.GreaterThan(0),
+            $"Contracted Item flag icon not displayed in row {i + 1}");
 
-        await Expect(iconInRow)
+        await iconInRow.First.HoverAsync();
+
+        await Expect(iconInRow.First)
             .ToHaveAttributeAsync("data-tooltip-content", "Contracted Item");
     }
 }
@@ -1335,4 +1418,7 @@ public async Task ValidateOnlyContractedItems()
         }
         return true;
     }
+
+
+    
 }

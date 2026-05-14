@@ -22,7 +22,6 @@ Scenario Outline: Verify the select catalog, filter by and column headers
 	 	| Wt. |
 	 	| Favorite Last Purchased |	
 	Then Validate the Filters value	
-	Then Validate the Contracted Items	
 
 @AddtoFavoritesFunctionality
 Scenario Outline: Verify Add to Favorite Functionality

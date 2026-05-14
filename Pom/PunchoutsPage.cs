@@ -49,7 +49,7 @@ namespace SpecFlowProject.Pom
 
         // Submit locators
         private ILocator SubmitToCartButton => _activePage.Locator("#cart__form > div.checkout > div.checkout__layout > div.checkout__sidebar > div.checkout__button-wrapper > button");
-        private ILocator SubmitCart => _activePage.Locator("#cart__epro-confirmation-dialog > div.dialog__footer > button.button.dialog__button.cart__epro-confirmation-dialog-submit");
+        private ILocator SubmitCart => _activePage.Locator("#cart__epro-confirmation-dialog").GetByRole(AriaRole.Button, new() { Name = "Submit Cart" });
 
         private async Task<IPage> BringSecondPageToFront()
         {
@@ -70,14 +70,23 @@ namespace SpecFlowProject.Pom
     return firstPage;
 }
 
-        public async Task SelectGraingerTestPunchoutCatalog()
-        {
-            await SelectCatalogDropdown.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-            await SelectCatalogDropdown.ClickAsync();
-            await SearchInput.FillAsync("Grainger - TEST (Punchout)");
-            await GraingerTestPunchoutCatalog.WaitForAsync(new() { State = WaitForSelectorState.Visible });
-            await GraingerTestPunchoutCatalog.ClickAsync();
-        }
+public async Task SelectGraingerTestPunchoutCatalog()
+{
+    await SelectCatalogDropdown.WaitForAsync(new() { State = WaitForSelectorState.Visible });
+    await SelectCatalogDropdown.ClickAsync();
+
+    await SearchInput.FillAsync("Grainger - TEST (Punchout)");
+
+    try
+    {
+        await GraingerTestPunchoutCatalog.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 5000 });
+        await GraingerTestPunchoutCatalog.ClickAsync();
+    }
+    catch
+    {
+        Assert.Fail("Grainger - TEST (Punchout) is not showing in the dropdown.");
+    }
+}
 
         public async Task OpenExternalCatalogButton()
         {

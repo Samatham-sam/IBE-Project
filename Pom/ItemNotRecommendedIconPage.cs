@@ -48,7 +48,7 @@ public class ItemNotRecommendedIconPage : Base
     private ILocator _CartFilter => Page.Locator("#tbFilter");
     private ILocator _CartRow => Page.Locator("table#tableCart tbody tr", new() { HasText = ItemNumber }).First;
     private ILocator _CartItemNotRecommendedIcon => _CartRow.Locator("span.iconifiedAvendraNotRecommended").First;
-    private ILocator _AddToPunchoutListButtons => Page.FrameLocator("#v4Container").GetByRole(AriaRole.Button, new() { Name = "Add to Punchout List" });
+    private ILocator _AddToCartButton => Page.FrameLocator("#v4Container").Locator("div.flex.max-w-full.shrink-0.flex-wrap.gap-2.w-auto.justify-end button");
     private ILocator _PanelSaveButtons => Page.FrameLocator("#v4Container").Locator("button").Filter(new() { HasText = "Save" });
     private ILocator _PunchoutToOrderButtons => Page.FrameLocator("#v4Container").Locator("button").Filter(new() { HasText = "Punchout to Order" });
     private ILocator _TornRanchSupplier => Page.Locator("a[href='/Buyer/Catalog/ProductList?catalogId=4525143603']");
@@ -303,47 +303,30 @@ public class ItemNotRecommendedIconPage : Base
         await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
     }
 
-    public async Task ClickAnyAddToPunchoutListButton()
+public async Task ClickAnyAddToCartButton()
+{
+    await _AddToCartButton.First.WaitForAsync(new()
     {
-        try
-        {
-            await _AddToPunchoutListButtons.First.WaitForAsync(new()
-            {
-                State = WaitForSelectorState.Visible,
-                Timeout = 15_000
-            });
-        }
-        catch (TimeoutException)
-        {
-            await _RecommendedAlternativesFooterText.WaitForAsync(new()
-            {
-                State = WaitForSelectorState.Visible,
-                Timeout = 15_000
-            });
-            await _AddToPunchoutListButtons.First.WaitForAsync(new()
-            {
-                State = WaitForSelectorState.Visible,
-                Timeout = 15_000
-            });
-        }
+        State = WaitForSelectorState.Visible,
+        Timeout = 30_000
+    });
 
-        var buttonCount = await _AddToPunchoutListButtons.CountAsync();
-        if (buttonCount == 0)
-            throw new PlaywrightException("No 'Add to Punchout List' buttons were found in the recommended alternatives panel.");
+    var buttonCount = await _AddToCartButton.CountAsync();
+    if (buttonCount == 0)
+        throw new PlaywrightException("No 'Add to Cart' buttons were found in the recommended alternatives panel.");
 
-        for (var index = 0; index < buttonCount; index++)
-        {
-            var button = _AddToPunchoutListButtons.Nth(index);
-            if (!await button.IsVisibleAsync())
-                continue;
-
-            await button.ScrollIntoViewIfNeededAsync();
-            await button.ClickAsync();
-            return;
-        }
-
-        throw new PlaywrightException("Found 'Add to Punchout List' buttons, but none were visible to click.");
+    for (var index = 0; index < buttonCount; index++)
+    {
+        var button = _AddToCartButton.Nth(index);
+        if (!await button.IsVisibleAsync())
+            continue;
+        await button.ScrollIntoViewIfNeededAsync();
+        await button.ClickAsync();
+        return;
     }
+
+    throw new PlaywrightException("Found 'Add to Punchout List' buttons, but none were visible to click.");
+}
 
     public async Task ClickOnSaveInThePanel()
     {

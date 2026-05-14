@@ -141,7 +141,7 @@ namespace SpecFlowProject.Steps
         public async Task Validatevaluesinlistview()
         {
             var expected = (CommonContext)_scenarioContext["EnteredItemValues"];
-            await _viewhostedcatalogPage.Validatevaluesinlistview(expected);
+            await _viewhostedcatalogPage.ValidateValuesInListView(expected);
         }
         [Then(@"Validate the Contracted Items")]
         public async Task ValidateContractedItems()

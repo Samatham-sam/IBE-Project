@@ -108,10 +108,10 @@ namespace SpecFlowProject.Steps
             await _itemNotRecommendedIconPage.VerifyRecommendedAlternativesFooterTextIsVisible();
         }
 
-        [Then("Click any Add to Punchout List button")]
-        public async Task ThenClickAnyAddToPunchoutListButton()
+        [Then("Click any Add to Cart button")]
+        public async Task ThenClickAnyAddToCartButton()
         {
-            await _itemNotRecommendedIconPage.ClickAnyAddToPunchoutListButton();
+            await _itemNotRecommendedIconPage.ClickAnyAddToCartButton();
         }
 
         [Then("Click on Save in the panel")]

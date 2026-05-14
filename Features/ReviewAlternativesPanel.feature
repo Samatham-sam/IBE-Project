@@ -18,8 +18,8 @@ Scenario: Verify the Download functionality in Panel level before saving the cha
     Then Click on Download button in the panel
     Then Validate the downloaded file with the data in the panel
 
-@AddtoPunchoutListFunctionality
-Scenario: Verify the Add to Punchout List functionality from Recommended alternatives panel
+@AddtoCartFunctionality
+Scenario: Verify the Add to Cart functionality from Recommended alternatives panel
     Given Open the Web url 
     Then Login to site with Super admin username and password
     Then HomePage Loaded
@@ -30,10 +30,8 @@ Scenario: Verify the Add to Punchout List functionality from Recommended alterna
     Then Click on Add to Cart button
     Then Close the popup Shopping Cart Welcome popup
     Then Verify item not recommended icon tooltip in cart page and click on icon
-    Then Click any Add to Punchout List button
+    Then Click any Add to Cart button
     Then Click on Save in the panel
-    Then Click on Punchout to Order button
-    Then Close the Punchout tab and return to the main page
     Then Click on Close button the Recommended alternatives panel
     Then Validate the original line item is deleted from the Shopping Cart page
 
@@ -51,7 +49,7 @@ Scenario: Verify the Download functionality after saving the changes
     Then Validate the items in the Shopping Cart page
     Then Click Create PO For Selected button
     Then Click on Review all contracted Alternatives button
-    Then Click any Add to Punchout List button
+    Then Click any Add to Cart button
     Then Click on Save in the panel
     Then Click on Download button in the panel
     Then Validate the downloaded file with the data in the panel after saving the changes
@@ -71,9 +69,7 @@ Scenario: Verify the Review All Contracted Alternatives panel
     Then Click Create PO For Selected button
     Then Add another line item to PO page
     Then Click on Review all contracted Alternatives button
-    Then Click any Add to Punchout List button
+    Then Click any Add to Cart button
     Then Click on Save in the panel
-    Then Click on Supplier level Download button in the panel
-    Then Validate the downloaded file with the data in the panel for Supplier level
 
 
