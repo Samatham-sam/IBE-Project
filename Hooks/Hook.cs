@@ -32,11 +32,28 @@ namespace SpecFlowProject.Hooks
             }
         }
 
+        private static async Task WaitForOverlayAsync(IPage page)
+        {
+            try
+            {
+                await page.Locator("div.ui-widget-overlay").WaitForAsync(new()
+                {
+                    State = WaitForSelectorState.Hidden,
+                    Timeout = 10000
+                });
+            }
+            catch
+            {
+                // overlay did not clear in time; proceed anyway
+            }
+        }
+
         [AfterScenario]
         public async Task AfterScenario(ScenarioContext scenarioContext)
         {
             try{
                 if (_context != null && _context.Page != null && await _context.Page.Locator("a[href='/Account/RemoveProxyUser']").CountAsync()>0){
+                    await WaitForOverlayAsync(_context.Page);
                     await _context.Page.Locator("a[href='/Account/RemoveProxyUser']").ClickAsync();
                     await _context.Page.Locator("button:has-text('Not Now')").ClickAsync();
                 }
@@ -71,18 +88,23 @@ namespace SpecFlowProject.Hooks
                     }
                 }
                 if(_context != null && _context.Page != null && await _context.Page.Locator("a[href='/Account/LogOff']").CountAsync()>0){
+                    await WaitForOverlayAsync(_context.Page);
                     await _context.Page.Locator("a[href='/Account/LogOff']").ClickAsync();
                 }
 
                 if(_context != null && _context.Page != null){
                     await _context.Page.CloseAsync();
                 }
-                playwright.Dispose();
-            }catch(Exception){
-                if(_context != null && _context.Page != null){
+                await playwright.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                _specFlowOutputHelper.WriteLine($"AfterScenario cleanup error: {ex.Message}{Environment.NewLine}{ex.StackTrace}");
+                if (_context != null && _context.Page != null)
+                {
                     await _context.Page.CloseAsync();
                 }
-                playwright.Dispose();
+                await playwright.DisposeAsync();
             }
         }
         [AfterTestRun]

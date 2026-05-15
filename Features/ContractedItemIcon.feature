@@ -1,7 +1,7 @@
 @ContractedIcon
 Feature: Verify the Contracted Item Icon in Summary and Detail View Pages
 
-@ContarctedIconInDetailView
+@ContractedIconInDetailView
 Scenario: Verify the contracted icon in Details View Page 
     Given Open the Web url 
     Then Login to site with username and password

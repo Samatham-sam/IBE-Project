@@ -3,9 +3,9 @@ using NUnit.Framework;
 
 namespace SpecFlowProject.Drivers
 {
-    public class PlayWrightDriver:IDisposable
+    public class PlayWrightDriver : IAsyncDisposable
     {
-        
+
         private IPlaywright? playwright;
         private IBrowser? browser;
         private IBrowserContext? context;
@@ -18,9 +18,10 @@ namespace SpecFlowProject.Drivers
             Channel = TestContext.Parameters["Channel"]!,
         };
 
-        public void Dispose()
+        public async ValueTask DisposeAsync()
         {
-            browser?.CloseAsync();
+            if (browser != null)
+                await browser.CloseAsync();
         }
 
         public async Task<IPlaywright> CreatePlaywright()
